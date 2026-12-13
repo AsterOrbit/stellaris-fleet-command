@@ -1,100 +1,78 @@
-# fc_combat_events.txt - 多舰队编队战斗协同事件
 namespace = fc_combat
 
-# 月度编队协同检测
-# 根据当前战斗条令 + 舰队角色组合，应用协同加成
-fc_combat.1 = {
-	type = country_event
+country_event = {
+	id = fc_combat.1
 	hide_window = yes
 	is_triggered_only = yes
-
-	trigger = {
-		has_country_flag = fc_doctrine_active
-	}
-
-	immediate = {
-		# 根据当前条令检测对应的协同条件
-		if = {
-			limit = { has_country_flag = fc_doctrine_swarm }
-			fc_check_swarm_synergy = yes
-		}
-		else_if = {
-			limit = { has_country_flag = fc_doctrine_bastion }
-			fc_check_bastion_synergy = yes
-		}
-		else_if = {
-			limit = { has_country_flag = fc_doctrine_artillery }
-			fc_check_artillery_synergy = yes
-		}
-		else_if = {
-			limit = { has_country_flag = fc_doctrine_raider }
-			fc_check_raider_synergy = yes
-		}
-		else_if = {
-			limit = { has_country_flag = fc_doctrine_anvil }
-			fc_check_anvil_synergy = yes
-		}
-		else_if = {
-			limit = { has_country_flag = fc_doctrine_carrier }
-			fc_check_carrier_synergy = yes
-		}
-	}
-}
-
-# 战斗角色基础加成应用（当角色分配时触发）
-fc_combat.2 = {
-	type = country_event
-	hide_window = yes
-	is_triggered_only = yes
-
+	trigger = { is_ai = no has_country_flag = fc_doctrine_active }
 	immediate = {
 		every_owned_fleet = {
-			# 前锋角色加成
+			limit = { fc_has_fleet_group = yes }
+			fc_clear_synergy = yes
 			if = {
-				limit = { has_fleet_flag = fc_role_vanguard }
-				add_modifier = {
-					modifier = fc_role_vanguard_bonus
-					days = -1
+				limit = { fc_military_fleet = yes is_in_combat = yes exists = solar_system }
+				if = {
+					limit = {
+						root = { has_country_flag = fc_doctrine_swarm }
+						solar_system = {
+							count_fleet_in_system = { limit = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes } count >= 2 }
+						}
+					}
+					add_modifier = { modifier = fc_syn_swarm_bonus days = 31 }
 				}
-			}
-			# 主力角色加成
-			else_if = {
-				limit = { has_fleet_flag = fc_role_main }
-				add_modifier = {
-					modifier = fc_role_main_bonus
-					days = -1
+				else_if = {
+					limit = {
+						root = { has_country_flag = fc_doctrine_bastion }
+						solar_system = {
+							count_fleet_in_system = { limit = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes } count >= 2 }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_vanguard }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_main }
+						}
+					}
+					add_modifier = { modifier = fc_syn_bastion_bonus days = 31 }
 				}
-			}
-			# 支援角色加成
-			else_if = {
-				limit = { has_fleet_flag = fc_role_support }
-				add_modifier = {
-					modifier = fc_role_support_bonus
-					days = -1
+				else_if = {
+					limit = {
+						root = { has_country_flag = fc_doctrine_artillery }
+						solar_system = {
+							count_fleet_in_system = { limit = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes } count >= 2 }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_support }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_vanguard }
+						}
+					}
+					add_modifier = { modifier = fc_syn_artillery_bonus days = 31 }
 				}
-			}
-			# 游击角色加成
-			else_if = {
-				limit = { has_fleet_flag = fc_role_flanker }
-				add_modifier = {
-					modifier = fc_role_flanker_bonus
-					days = -1
+				else_if = {
+					limit = {
+						root = { has_country_flag = fc_doctrine_raider }
+						solar_system = {
+							count_fleet_in_system = { limit = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_flanker } count >= 2 }
+						}
+					}
+					add_modifier = { modifier = fc_syn_raider_bonus days = 31 }
+				}
+				else_if = {
+					limit = {
+						root = { has_country_flag = fc_doctrine_anvil }
+						solar_system = {
+							count_fleet_in_system = { limit = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes } count >= 2 }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_vanguard }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_main }
+						}
+					}
+					add_modifier = { modifier = fc_syn_anvil_bonus days = 31 }
+				}
+				else_if = {
+					limit = {
+						root = { has_country_flag = fc_doctrine_carrier }
+						solar_system = {
+							count_fleet_in_system = { limit = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes } count >= 2 }
+							any_fleet_in_system = { is_owned_by = root fc_has_fleet_group = yes is_in_combat = yes fc_military_fleet = yes has_fleet_flag = fc_role_support }
+						}
+					}
+					add_modifier = { modifier = fc_syn_carrier_bonus days = 31 }
 				}
 			}
 		}
-	}
-}
-
-# 年度清理
-namespace = fc_cleanup
-
-fc_cleanup.1 = {
-	type = country_event
-	hide_window = yes
-	is_triggered_only = yes
-
-	immediate = {
-		# 清理过期的协同 modifier（30天有效期，年度清理兜底）
-		fc_clear_synergy = yes
 	}
 }

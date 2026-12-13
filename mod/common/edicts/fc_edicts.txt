@@ -1,365 +1,301 @@
-# fc_edicts.txt - 舰队指挥帝国法令
-# 法令 = 帝国级开关/指令，玩家在法令面板操作
-
-# ==================== 巡逻协议 ====================
-
-fc_edict_patrol = {
-	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 25
-		}
-	}
-	potential = {
-		fc_country_has_beacon = yes
-	}
-	allow = {
-		NOT = { has_country_flag = fc_patrol_protocol_active }
-	}
-	effect = {
-		set_country_flag = fc_patrol_protocol_active
-		# 所有编组舰队开始巡逻
-		every_owned_fleet = {
-			limit = { fc_has_fleet_group = yes }
-			fc_start_patrol = yes
-		}
-	}
-	on_deactivated = {
-		clear_country_flag = fc_patrol_protocol_active
-		every_owned_fleet = {
-			fc_stop_patrol = yes
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
-}
-
-# ==================== 快速调动 ====================
-
+# 即时法令分别提供启用与停用入口，不依赖持续法令的取消回调。
 fc_edict_rapid_deploy_all = {
-	length = 1
-	resources = {
-		category = edicts
-		cost = {
-			influence = 50
-		}
-	}
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 50 } }
 	potential = {
+		is_ai = no
 		fc_country_has_target = yes
 	}
 	allow = {
-		any_owned_fleet = { fc_has_fleet_group = yes }
+		fc_deployment_ready = { FILTER = fc_has_fleet_group }
 	}
+
 	effect = {
-		fc_execute_rapid_deployment = yes
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_has_fleet_group }
+		country_event = { id = fc_deploy.1 }
 	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_rapid_deploy_alpha = {
-	length = 1
-	resources = {
-		category = edicts
-		cost = {
-			influence = 30
-		}
-	}
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 30 } }
 	potential = {
+		is_ai = no
 		fc_country_has_target = yes
 	}
 	allow = {
-		any_owned_fleet = { has_fleet_flag = fc_group_alpha }
+		fc_deployment_ready = { FILTER = fc_is_group_alpha }
 	}
+
 	effect = {
-		fc_deploy_group_alpha = yes
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_is_group_alpha }
+		country_event = { id = fc_deploy.1 }
 	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_rapid_deploy_beta = {
-	length = 1
-	resources = {
-		category = edicts
-		cost = {
-			influence = 30
-		}
-	}
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 30 } }
 	potential = {
+		is_ai = no
 		fc_country_has_target = yes
 	}
 	allow = {
-		any_owned_fleet = { has_fleet_flag = fc_group_beta }
+		fc_deployment_ready = { FILTER = fc_is_group_beta }
 	}
+
 	effect = {
-		fc_deploy_group_beta = yes
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_is_group_beta }
+		country_event = { id = fc_deploy.1 }
 	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_rapid_deploy_gamma = {
-	length = 1
-	resources = {
-		category = edicts
-		cost = {
-			influence = 30
-		}
-	}
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 30 } }
 	potential = {
+		is_ai = no
 		fc_country_has_target = yes
 	}
 	allow = {
-		any_owned_fleet = { has_fleet_flag = fc_group_gamma }
+		fc_deployment_ready = { FILTER = fc_is_group_gamma }
 	}
+
 	effect = {
-		fc_deploy_group_gamma = yes
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_is_group_gamma }
+		country_event = { id = fc_deploy.1 }
 	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
-
-# ==================== 自动增援 ====================
-
-fc_edict_auto_reinforce = {
-	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 50
-			energy = 200
-		}
-	}
-	potential = {
-		has_technology = tech_destroyers  # 至少有驱逐舰科技
-	}
-	allow = {
-		NOT = { has_country_flag = fc_auto_reinforce_active }
-	}
-	effect = {
-		set_country_flag = fc_auto_reinforce_active
-		every_owned_fleet = {
-			limit = { fc_has_fleet_group = yes }
-			fc_enable_reinforce = yes
-		}
-	}
-	on_deactivated = {
-		clear_country_flag = fc_auto_reinforce_active
-		every_owned_fleet = {
-			fc_disable_reinforce = yes
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
-}
-
-# ==================== 自动建设 ====================
-
-fc_edict_auto_build = {
-	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 50
-		}
-	}
-	potential = {
-		always = yes
-	}
-	allow = {
-		NOT = { has_country_flag = fc_auto_build_active }
-	}
-	effect = {
-		set_country_flag = fc_auto_build_active
-	}
-	on_deactivated = {
-		clear_country_flag = fc_auto_build_active
-	}
-	ai_weight = {
-		weight = 0
-	}
-}
-
-# ==================== 战斗条令（互斥切换） ====================
 
 fc_edict_doctrine_swarm = {
 	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 100
-		}
-	}
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 100 } }
 	potential = {
-		always = yes
+		is_ai = no
 	}
 	allow = {
-		NOT = { has_country_flag = fc_doctrine_active }
+		NOT = { has_country_flag = fc_doctrine_swarm }
 	}
+
 	effect = {
-		fc_apply_swarm_doctrine = yes
-		set_country_flag = fc_doctrine_active
-		set_country_flag = fc_doctrine_swarm
+		fc_set_doctrine = { TYPE = swarm }
 	}
-	on_deactivated = {
-		fc_clear_doctrines = yes
-		clear_country_flag = fc_doctrine_active
-		clear_country_flag = fc_doctrine_swarm
-	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_doctrine_bastion = {
 	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 100
-		}
-	}
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 100 } }
 	potential = {
-		always = yes
+		is_ai = no
 	}
 	allow = {
-		NOT = { has_country_flag = fc_doctrine_active }
+		NOT = { has_country_flag = fc_doctrine_bastion }
 	}
+
 	effect = {
-		fc_apply_bastion_doctrine = yes
-		set_country_flag = fc_doctrine_active
-		set_country_flag = fc_doctrine_bastion
+		fc_set_doctrine = { TYPE = bastion }
 	}
-	on_deactivated = {
-		fc_clear_doctrines = yes
-		clear_country_flag = fc_doctrine_active
-		clear_country_flag = fc_doctrine_bastion
-	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_doctrine_artillery = {
 	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 100
-		}
-	}
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 100 } }
 	potential = {
-		always = yes
+		is_ai = no
 	}
 	allow = {
-		NOT = { has_country_flag = fc_doctrine_active }
+		NOT = { has_country_flag = fc_doctrine_artillery }
 	}
+
 	effect = {
-		fc_apply_artillery_doctrine = yes
-		set_country_flag = fc_doctrine_active
-		set_country_flag = fc_doctrine_artillery
+		fc_set_doctrine = { TYPE = artillery }
 	}
-	on_deactivated = {
-		fc_clear_doctrines = yes
-		clear_country_flag = fc_doctrine_active
-		clear_country_flag = fc_doctrine_artillery
-	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_doctrine_raider = {
 	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 100
-		}
-	}
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 100 } }
 	potential = {
-		always = yes
+		is_ai = no
 	}
 	allow = {
-		NOT = { has_country_flag = fc_doctrine_active }
+		NOT = { has_country_flag = fc_doctrine_raider }
 	}
+
 	effect = {
-		fc_apply_raider_doctrine = yes
-		set_country_flag = fc_doctrine_active
-		set_country_flag = fc_doctrine_raider
+		fc_set_doctrine = { TYPE = raider }
 	}
-	on_deactivated = {
-		fc_clear_doctrines = yes
-		clear_country_flag = fc_doctrine_active
-		clear_country_flag = fc_doctrine_raider
-	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_doctrine_anvil = {
 	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 100
-		}
-	}
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 100 } }
 	potential = {
-		always = yes
+		is_ai = no
 	}
 	allow = {
-		NOT = { has_country_flag = fc_doctrine_active }
+		NOT = { has_country_flag = fc_doctrine_anvil }
 	}
+
 	effect = {
-		fc_apply_anvil_doctrine = yes
-		set_country_flag = fc_doctrine_active
-		set_country_flag = fc_doctrine_anvil
+		fc_set_doctrine = { TYPE = anvil }
 	}
-	on_deactivated = {
-		fc_clear_doctrines = yes
-		clear_country_flag = fc_doctrine_active
-		clear_country_flag = fc_doctrine_anvil
-	}
-	ai_weight = {
-		weight = 0
-	}
+	ai_weight = { weight = 0 }
 }
 
 fc_edict_doctrine_carrier = {
 	length = 0
-	resources = {
-		category = edicts
-		cost = {
-			influence = 100
-		}
-	}
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 100 } }
 	potential = {
-		has_technology = tech_carrier_operations  # 需要载机科技
+		is_ai = no
 	}
 	allow = {
-		NOT = { has_country_flag = fc_doctrine_active }
+		NOT = { has_country_flag = fc_doctrine_carrier } has_technology = tech_strike_craft_1
+	}
+
+	effect = {
+		fc_set_doctrine = { TYPE = carrier }
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_doctrine_clear = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = {  } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_doctrine_active
 	}
 	effect = {
-		fc_apply_carrier_doctrine = yes
-		set_country_flag = fc_doctrine_active
-		set_country_flag = fc_doctrine_carrier
-	}
-	on_deactivated = {
 		fc_clear_doctrines = yes
-		clear_country_flag = fc_doctrine_active
-		clear_country_flag = fc_doctrine_carrier
 	}
-	ai_weight = {
-		weight = 0
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_patrol = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 25 } }
+	potential = {
+		is_ai = no
+		NOT = { has_country_flag = fc_patrol_protocol_active }
 	}
+	allow = {
+		fc_country_has_beacon = yes any_owned_fleet = { fc_has_fleet_group = yes }
+	}
+
+	effect = {
+		fc_start_patrol = yes
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_patrol_stop = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = {  } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_patrol_protocol_active
+	}
+	effect = {
+		fc_cancel_patrol = yes
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_auto_reinforce = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 50 energy = 200 } }
+	potential = {
+		is_ai = no
+		NOT = { has_country_flag = fc_auto_reinforce_active }
+	}
+	allow = {
+		has_technology = tech_destroyers any_owned_fleet = { fc_has_fleet_group = yes }
+	}
+
+	effect = {
+		fc_reinforce_on = yes
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_auto_reinforce_stop = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = {  } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_auto_reinforce_active
+	}
+	effect = {
+		fc_reinforce_off = yes
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_auto_build = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { influence = 50 } }
+	potential = {
+		is_ai = no
+		NOT = { has_country_flag = fc_auto_build_active }
+	}
+	effect = {
+		fc_build_on = yes
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_auto_build_stop = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = {  } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_auto_build_active
+	}
+	effect = {
+		fc_build_off = yes
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_edict_panel = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = {  } }
+	potential = {
+		is_ai = no
+	}
+	effect = {
+		country_event = { id = fc_panel.1 }
+	}
+	ai_weight = { weight = 0 }
 }

@@ -1,0 +1,172 @@
+# 舰队作用域。先确认有值得去的目标，之后才考虑补人和花费凝聚力。
+fc_science_dispatch = {
+	save_event_target_as = fc_science_vessel
+	# 到达目标星系且空闲后才开始等待，远途飞行不占用等待期。
+	if = {
+		limit = {
+			has_fleet_flag = fc_science_debris_trip
+			solar_system = { has_star_flag = fc_science_arrival@prev }
+		}
+		remove_fleet_flag = fc_science_debris_trip
+		set_timed_fleet_flag = { flag = fc_science_analysis_wait days = 360 }
+		solar_system = { set_timed_star_flag = { flag = fc_science_debris_claim@root days = 360 } }
+	}
+	if = {
+		limit = { NOT = { fc_science_waiting_for_analysis = yes } }
+		# 分层选择。当前船先看可达的高优先级残骸，同层内随机。
+		root = {
+			if = {
+				limit = {
+					any_available_debris = {
+						fc_science_priority_debris = yes
+						fc_science_debris_target = yes
+					}
+				}
+				random_available_debris = {
+					limit = {
+						fc_science_priority_debris = yes
+						fc_science_debris_target = yes
+					}
+					fc_science_select_wreck = yes
+				}
+			}
+			else = {
+				random_available_debris = {
+					limit = { fc_science_debris_target = yes }
+					fc_science_select_wreck = yes
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { has_fleet_flag = fc_science_dispatched } }
+			solar_system = {
+				random_neighbor_system = {
+					limit = { fc_science_frontier = yes }
+					star = { save_event_target_as = fc_science_destination }
+					event_target:fc_science_vessel = { fc_science_send_to_frontier = yes }
+				}
+			}
+		}
+	}
+}
+
+fc_science_select_wreck = {
+	save_event_target_as = fc_science_destination
+	event_target:fc_science_vessel = { fc_science_send_to_debris = yes }
+}
+
+fc_science_send_to_debris = {
+	fc_science_staff_vessel = yes
+	if = {
+		limit = { fc_science_can_work = yes }
+		remove_fleet_flag = fc_science_analysis_wait
+		if = {
+			limit = { event_target:fc_science_destination = { fc_science_priority_debris = yes } }
+			event_target:fc_science_destination.solar_system = {
+				set_timed_star_flag = { flag = fc_science_priority_seen@root days = 1800 }
+			}
+		}
+		event_target:fc_science_destination.solar_system = {
+			set_timed_star_flag = { flag = fc_science_arrival@prev days = 2160 }
+			set_timed_star_flag = { flag = fc_science_debris_claim@root days = 360 }
+			# 等待期结束后放船离开，但抑制旧残骸的重复派单。
+			set_timed_star_flag = { flag = fc_science_debris_visited@root days = 1800 }
+		}
+		# 到达残骸坐标后留给玩家确认原版研究。
+		queue_actions = { move_to = event_target:fc_science_destination }
+		set_timed_fleet_flag = { flag = fc_science_debris_trip days = 1800 }
+		set_timed_fleet_flag = { flag = fc_science_dispatched days = 30 }
+	}
+}
+
+fc_science_send_to_frontier = {
+	remove_fleet_flag = fc_science_debris_trip
+	fc_science_staff_vessel = yes
+	if = {
+		limit = { fc_science_can_work = yes }
+		# 记录两端，避免在两个未调查完的邻星之间往返。
+		solar_system = {
+			set_timed_star_flag = { flag = fc_science_visited@root days = 3600 }
+		}
+		event_target:fc_science_destination.solar_system = {
+			set_timed_star_flag = { flag = fc_science_visited@root days = 3600 }
+		}
+		queue_actions = { move_to = event_target:fc_science_destination }
+		set_timed_fleet_flag = { flag = fc_science_dispatched days = 30 }
+	}
+}
+
+# 不动在岗领袖。空缺时先调配已雇佣的闲置科学家，再考虑候选池。
+fc_science_staff_vessel = {
+	if = {
+		limit = {
+			NOT = { exists = leader }
+			root = { has_country_flag = fc_science_staffing }
+		}
+		root = {
+			if = {
+				limit = { any_owned_leader = { fc_science_available_scientist = yes } }
+				random_owned_leader = {
+					limit = { fc_science_available_scientist = yes }
+					save_event_target_as = fc_science_candidate
+					event_target:fc_science_vessel = { assign_leader = prev }
+					if = {
+						limit = { has_leader_flag = fc_science_payment_pending }
+						root = { fc_science_settle_candidate = yes }
+					}
+				}
+			}
+			else_if = {
+				limit = { fc_science_can_hire = yes }
+				random_pool_leader = {
+					limit = {
+						leader_class = scientist
+						is_hidden = no
+						is_event_leader = no
+					}
+					fc_science_hire_candidate = yes
+				}
+			}
+		}
+	}
+}
+
+# 先核对所属名单，再核对实际任命。转入失败时恢复候选资格。
+fc_science_hire_candidate = {
+	save_event_target_as = fc_science_candidate
+	root = { set_timed_country_flag = { flag = fc_science_hire_cooldown days = 30 } }
+	recruitable = no
+	set_owner = root
+	root = {
+		if = {
+			limit = { any_owned_leader = { is_same_value = event_target:fc_science_candidate } }
+			event_target:fc_science_candidate = { set_leader_flag = fc_science_payment_pending }
+			event_target:fc_science_vessel = { assign_leader = event_target:fc_science_candidate }
+			fc_science_settle_candidate = yes
+		}
+		else = {
+			event_target:fc_science_candidate = { recruitable = yes }
+			log = "FC_SCIENCE|recruit_failed|unity=0"
+		}
+	}
+}
+
+# 未能任命的候选人保留待结算标记。冷却后自动重试，任命成功才收款。
+fc_science_settle_candidate = {
+	if = {
+		limit = {
+			event_target:fc_science_vessel = {
+				exists = leader
+				leader = { is_same_value = event_target:fc_science_candidate }
+			}
+		}
+		set_timed_country_flag = { flag = fc_science_hire_cooldown days = 30 }
+		add_resource = { unity = -100 }
+		event_target:fc_science_candidate = { remove_leader_flag = fc_science_payment_pending }
+		log = "FC_SCIENCE|assigned|unity=100"
+	}
+	else = {
+		set_timed_country_flag = { flag = fc_science_hire_cooldown days = 30 }
+		log = "FC_SCIENCE|assignment_failed|retry_days=30|unity=0"
+	}
+}

@@ -1,416 +1,200 @@
-# fc_build_effects.txt - 帝国自动建设脚本效果（预判式）
-# 核心思想：不等缺了才建，而是接近缺口时提前布局
-# 决策依据：星球特点（沉积/类型/人口）+ 帝国物质趋势（库存/月收支/增长）
-# scope 说明写在注释里
-
-# ==================== 帝国资源预判 ====================
-# 阈值设计原则：预警线 > 缺口线，提前一轮开始建设
-
-# 合金预警（库存<800 或 收支为负）
-# scope: country
-fc_empire_alloys_warn = {
-	OR = {
-		resource_stockpile_compare = {
-			resource = alloys
-			value < 800
-		}
-		monthly_income = {
-			resource = alloys
-			value < 0
-		}
-	}
+# 自动与手动入口共用同一轮决策。只在跨月脉冲更新历史，避免手动重复调用污染趋势。
+fc_build_on = {
+	set_country_flag = fc_auto_build_active
+	fc_build_reset_history = yes
 }
 
-# 合金紧缺（库存<400）
-fc_empire_alloys_low = {
-	resource_stockpile_compare = {
-		resource = alloys
-		value < 400
-	}
+fc_build_off = {
+	remove_country_flag = fc_auto_build_active
 }
 
-# 能源预警
-fc_empire_energy_warn = {
-	OR = {
-		resource_stockpile_compare = {
-			resource = energy
-			value < 500
-		}
-		monthly_income = {
-			resource = energy
-			value < 5
-		}
-	}
+fc_build_reset_history = {
+	clear_variable = fc_prev_alloys
+	clear_variable = fc_prev_energy
+	clear_variable = fc_prev_minerals
+	clear_variable = fc_prev_physics_research
+	clear_variable = fc_prev_engineering_research
+	clear_variable = fc_prev_society_research
+	every_owned_planet = { clear_variable = fc_previous_pop }
 }
 
-fc_empire_energy_low = {
-	resource_stockpile_compare = {
-		resource = energy
-		value < 250
-	}
+fc_build_read_income = {
+	export_resource_income_to_variable = { resource = alloys variable = fc_now_alloys }
+	export_resource_income_to_variable = { resource = energy variable = fc_now_energy }
+	export_resource_income_to_variable = { resource = minerals variable = fc_now_minerals }
+	export_resource_income_to_variable = { resource = physics_research variable = fc_now_physics_research }
+	export_resource_income_to_variable = { resource = engineering_research variable = fc_now_engineering_research }
+	export_resource_income_to_variable = { resource = society_research variable = fc_now_society_research }
 }
 
-# 矿物预警
-fc_empire_minerals_warn = {
-	OR = {
-		resource_stockpile_compare = {
-			resource = minerals
-			value < 600
-		}
-		monthly_income = {
-			resource = minerals
-			value < 5
-		}
-	}
+fc_build_record_history = {
+	set_variable = { which = fc_prev_alloys value = fc_now_alloys }
+	set_variable = { which = fc_prev_energy value = fc_now_energy }
+	set_variable = { which = fc_prev_minerals value = fc_now_minerals }
+	set_variable = { which = fc_prev_physics_research value = fc_now_physics_research }
+	set_variable = { which = fc_prev_engineering_research value = fc_now_engineering_research }
+	set_variable = { which = fc_prev_society_research value = fc_now_society_research }
+	every_owned_planet = { set_variable = { which = fc_previous_pop value = trigger:num_pops } }
 }
 
-fc_empire_minerals_low = {
-	resource_stockpile_compare = {
-		resource = minerals
-		value < 300
-	}
+fc_build_priority_clear = {
+	remove_country_flag = fc_build_priority_alloys
+	remove_country_flag = fc_build_priority_energy
+	remove_country_flag = fc_build_priority_minerals
+	remove_country_flag = fc_build_priority_research
 }
 
-# 科研预警（月产出低 或 正在下降趋势）
-fc_empire_research_warn = {
-	OR = {
-		monthly_income = {
-			resource = physics_research
-			value < 300
-		}
-		monthly_income = {
-			resource = society_research
-			value < 300
-		}
-		monthly_income = {
-			resource = engineering_research
-			value < 300
-		}
-	}
+fc_build_prefer_alloys = {
+	fc_build_priority_clear = yes
+	set_country_flag = fc_build_priority_alloys
 }
 
-# 海军容量预警（用了70%就要扩港）
-fc_empire_naval_warn = {
-	used_naval_capacity > 70
+fc_build_prefer_energy = {
+	fc_build_priority_clear = yes
+	set_country_flag = fc_build_priority_energy
 }
 
-# ==================== 星球特点检测 ====================
-
-fc_planet_has_mineral_deposits = {
-	planet_has_mineral_deposit = yes
+fc_build_prefer_minerals = {
+	fc_build_priority_clear = yes
+	set_country_flag = fc_build_priority_minerals
 }
 
-fc_planet_has_energy_deposits = {
-	planet_has_energy_deposit = yes
+fc_build_prefer_research = {
+	fc_build_priority_clear = yes
+	set_country_flag = fc_build_priority_research
 }
 
-fc_planet_has_research_deposits = {
-	planet_has_research_deposit = yes
+fc_build_prefer_balanced = {
+	fc_build_priority_clear = yes
 }
 
-# 星球就业压力预警（人口增长趋势）
-fc_planet_jobs_warn = {
-	# 剩余岗位 < 3，或已有失业
-	OR = {
-		unemployed_pop > 0
-		free_jobs < 3
-	}
+# 区划和建筑交给原版建造接口，本脚本不拆除建筑。冷却限制连续排队。
+fc_build_district = {
+	set_timed_planet_flag = { flag = fc_build_pending days = 1 }
+	add_district = district_$KIND$
+	log = "FC_BUILD|requested_district=$KIND$|planet=[This.GetName]"
 }
 
-# 星球住房预警
-fc_planet_housing_warn = {
-	free_housing < 3
-}
-
-# ==================== 预判式地区建设 ====================
-
-# 核心：提前一轮建设，不等缺口爆发
-# scope: planet
-fc_smart_build_district = {
+fc_build_research = {
+	add_building = building_research_lab_1
 	if = {
-		limit = {
-			NOT = { has_building_construction = yes }
-			free_districts > 0
-		}
-
-		# 场景1：合金预警 + 星球适合铸造 → 提前铺铸造区
-		if = {
-			limit = {
-				owner = { fc_empire_alloys_warn = yes }
-				OR = {
-					has_designation = foundry_world
-					district_foundry > 0
-					fc_planet_has_mineral_deposits = yes
-				}
-				district_foundry < 8
-			}
-			add_district = district_foundry
-			log = "FC_BUILD|predict_foundry|planet=|planet_name|reason=alloys_warn"
-		}
-		# 场景2：能源预警 + 有能源沉积 → 提前铺发电
-		else_if = {
-			limit = {
-				owner = { fc_empire_energy_warn = yes }
-				fc_planet_has_energy_deposits = yes
-				district_generator < 8
-			}
-			add_district = district_generator
-			log = "FC_BUILD|predict_generator|planet=|planet_name|reason=energy_warn"
-		}
-		# 场景3：矿物预警 + 有矿脉 → 提前铺采矿
-		else_if = {
-			limit = {
-				owner = { fc_empire_minerals_warn = yes }
-				fc_planet_has_mineral_deposits = yes
-				district_mining < 8
-			}
-			add_district = district_mining
-			log = "FC_BUILD|predict_mining|planet=|planet_name|reason=minerals_warn"
-		}
-		# 场景4：科研预警 + 有科研沉积 → 提前铺研究
-		else_if = {
-			limit = {
-				owner = { fc_empire_research_warn = yes }
-				fc_planet_has_research_deposits = yes
-				district_research < 6
-			}
-			add_district = district_research
-			log = "FC_BUILD|predict_research|planet=|planet_name|reason=research_warn"
-		}
-		# 场景5：住房预警（<3 就建，不等真缺）→ 城市区
-		else_if = {
-			limit = {
-				fc_planet_housing_warn = yes
-				district_city < 10
-			}
-			add_district = district_city
-			log = "FC_BUILD|predict_city|planet=|planet_name|reason=housing_warn"
-		}
-		# 场景6：就业预警（岗位<3 或已有失业）→ 按星球特点铺就业
-		else_if = {
-			limit = {
-				fc_planet_jobs_warn = yes
-			}
-			if = {
-				limit = {
-					fc_planet_has_mineral_deposits = yes
-					NOT = { fc_planet_has_energy_deposits = yes }
-				}
-				add_district = district_mining
-			}
-			else_if = {
-				limit = {
-					fc_planet_has_energy_deposits = yes
-					NOT = { fc_planet_has_mineral_deposits = yes }
-				}
-				add_district = district_generator
-			}
-			else = {
-				add_district = district_city
-			}
-			log = "FC_BUILD|predict_jobs|planet=|planet_name|reason=jobs_warn"
-		}
-		# 场景7：人口增长快、就业余量<5 → 预铺就业
-		else_if = {
-			limit = {
-				num_pops > 20
-				free_jobs < 5
-			}
-			if = {
-				limit = { fc_planet_has_mineral_deposits = yes }
-				add_district = district_mining
-			}
-			else_if = {
-				limit = { fc_planet_has_energy_deposits = yes }
-				add_district = district_generator
-			}
-			else = {
-				add_district = district_city
-			}
-			log = "FC_BUILD|predict_growth|planet=|planet_name|reason=pop_growth_forecast"
-		}
+		limit = { has_building_construction = building_research_lab_1 }
+		set_timed_planet_flag = { flag = fc_build_recent days = 360 }
+		log = "FC_BUILD|queued=research|planet=[This.GetName]"
 	}
 }
 
-# ==================== 预判式建筑升级 ====================
-
-# 提前升级：库存到升级成本的 1.5 倍就开始升
-# scope: planet
-fc_smart_upgrade_building = {
-	if = {
-		limit = {
-			NOT = { has_building_construction = yes }
-		}
-
-		# 合金预警 → 提前升铸造厂（不等缺）
-		if = {
-			limit = {
-				owner = { fc_empire_alloys_warn = yes }
-				has_building = building_foundry_1
-				owner = {
-					resource_stockpile_compare = {
-						resource = minerals
-						value > 300
-					}
-				}
-			}
-			upgrade_building = building_foundry_2
-			log = "FC_BUILD|upgrade_foundry|planet=|planet_name|reason=alloys_warn_predictive"
-		}
-		# 能源预警 → 提前升发电站
-		else_if = {
-			limit = {
-				owner = { fc_empire_energy_warn = yes }
-				has_building = building_power_plant
-				owner = {
-					resource_stockpile_compare = {
-						resource = minerals
-						value > 200
-					}
-				}
-			}
-			upgrade_building = building_power_hub
-			log = "FC_BUILD|upgrade_energy|planet=|planet_name|reason=energy_warn_predictive"
-		}
-		# 矿物预警 → 提前升净化厂
-		else_if = {
-			limit = {
-				owner = { fc_empire_minerals_warn = yes }
-				has_building = building_mineral_purification_plant
-				owner = {
-					resource_stockpile_compare = {
-						resource = energy
-						value > 200
-					}
-				}
-			}
-			upgrade_building = building_mineral_purification_hub
-			log = "FC_BUILD|upgrade_mining|planet=|planet_name|reason=minerals_warn_predictive"
-		}
-		# 科研预警 → 提前升研究所
-		else_if = {
-			limit = {
-				owner = { fc_empire_research_warn = yes }
-				has_building = building_research_lab_1
-				owner = {
-					resource_stockpile_compare = {
-						resource = energy
-						value > 250
-					}
-				}
-			}
-			upgrade_building = building_research_lab_2
-			log = "FC_BUILD|upgrade_research|planet=|planet_name|reason=research_warn_predictive"
-		}
-		# 资源宽裕 → 顺手升级
-		else_if = {
-			limit = {
-				owner = {
-					resource_stockpile_compare = {
-						resource = minerals
-						value > 400
-					}
-					resource_stockpile_compare = {
-						resource = energy
-						value > 400
-					}
-				}
-				has_building = building_research_lab_1
-			}
-			upgrade_building = building_research_lab_2
-			log = "FC_BUILD|upgrade_surplus|planet=|planet_name"
-		}
+# 仅清理常规贫民窟，避免跳过事件或特殊科技门槛。
+fc_build_clear_slums = {
+	random_deposit = {
+		limit = { is_blocker = yes is_deposit_type = d_sprawling_slums }
+		root = { add_resource = { energy = -300 } }
+		clear_blocker = yes
 	}
+	set_timed_planet_flag = { flag = fc_build_recent days = 360 }
 }
 
-# ==================== 预判式星堡建设 ====================
-
-# scope: starbase
-fc_smart_build_starbase = {
-	# 海军容量预警（>70%）→ 提前建船坞
+fc_planet_build_one = {
 	if = {
-		limit = {
-			starbase_has_free_module_slot = yes
-			NOT = { has_starbase_building_construction = yes }
-			owner = { fc_empire_naval_warn = yes }
-		}
-		add_starbase_building = {
-			type = building_shipyard
-		}
-		log = "FC_BUILD|starbase_shipyard|reason=naval_warn_predictive"
+		limit = { free_housing < 3 fc_can_build_housing = yes }
+		fc_build_district = { KIND = city }
 	}
-	# 前线星堡（有邻国）→ 建防御
+	else_if = {
+		limit = { owner = { has_country_flag = fc_build_priority_alloys } fc_can_build_alloys = yes }
+		fc_build_district = { KIND = industrial }
+	}
+	else_if = {
+		limit = { owner = { has_country_flag = fc_build_priority_energy } fc_can_build_energy = yes }
+		fc_build_district = { KIND = generator }
+	}
+	else_if = {
+		limit = { owner = { has_country_flag = fc_build_priority_minerals } fc_can_build_minerals = yes }
+		fc_build_district = { KIND = mining }
+	}
+	else_if = {
+		limit = { owner = { has_country_flag = fc_build_priority_research } fc_can_build_research = yes }
+		fc_build_research = yes
+	}
+	else_if = {
+		limit = { owner = { fc_empire_alloys_warn = yes } fc_can_build_alloys = yes }
+		fc_build_district = { KIND = industrial }
+	}
+	else_if = {
+		limit = { owner = { fc_empire_energy_warn = yes } fc_can_build_energy = yes }
+		fc_build_district = { KIND = generator }
+	}
+	else_if = {
+		limit = { owner = { fc_empire_minerals_warn = yes } fc_can_build_minerals = yes }
+		fc_build_district = { KIND = mining }
+	}
+	else_if = {
+		limit = { owner = { fc_empire_research_warn = yes } fc_can_build_research = yes }
+		fc_build_research = yes
+	}
+	else_if = {
+		limit = { fc_planet_jobs_warn = yes fc_can_build_minerals = yes }
+		fc_build_district = { KIND = mining }
+	}
+	else_if = {
+		limit = { fc_planet_jobs_warn = yes fc_can_build_energy = yes }
+		fc_build_district = { KIND = generator }
+	}
+	else_if = {
+		limit = { fc_planet_jobs_warn = yes fc_can_build_alloys = yes }
+		fc_build_district = { KIND = industrial }
+	}
 	else_if = {
 		limit = {
-			starbase_has_free_module_slot = yes
-			NOT = { has_starbase_building_construction = yes }
-			solar_system = {
-				any_neighbor_system = {
-					exists = owner
-					owner = {
-						NOT = { is_same_empire = root.owner }
-					}
-				}
-			}
+			OR = { fc_planet_jobs_warn = yes free_housing < 3 }
+			owner = { resource_stockpile_compare = { resource = energy value >= 600 } }
+			any_deposit = { is_blocker = yes is_deposit_type = d_sprawling_slums }
 		}
-		add_starbase_building = {
-			type = building_target_uplink_computer
-		}
-		log = "FC_BUILD|starbase_defense|reason=frontier"
+		fc_build_clear_slums = yes
 	}
-	# 合金宽裕 → 提前升级星堡
+}
+
+# 不覆盖既有模块。只对没有已建和在建模块的星港设置首个模块。
+fc_smart_build_starbase = {
 	if = {
 		limit = {
 			has_starbase_size = starbase_starport
-			owner = {
-				resource_stockpile_compare = {
-					resource = alloys
-					value > 500
-				}
+			count_starbase_modules = { include_being_constructed = yes count = 0 }
+			owner = { resource_stockpile_compare = { resource = alloys value >= 600 } }
+		}
+		if = {
+			limit = { owner = { used_naval_capacity_percent >= 0.70 } }
+			set_starbase_module = { slot = 0 module = anchorage }
+			if = {
+				limit = { has_starbase_module = anchorage }
+				owner = { add_resource = { alloys = -50 } }
 			}
 		}
-		upgrade_starbase = starbase_starhold
-		log = "FC_BUILD|starbase_upgrade|reason=alloys_surplus"
+		else_if = {
+			limit = {
+				solar_system = {
+					any_neighbor_system = { exists = owner NOT = { is_owned_by = root } }
+				}
+			}
+			set_starbase_module = { slot = 0 module = shipyard }
+			if = {
+				limit = { has_starbase_module = shipyard }
+				owner = { add_resource = { alloys = -50 } }
+			}
+		}
 	}
 }
 
-# ==================== 预判式清阻碍 ====================
-
-# scope: planet
-fc_smart_clear_blocker = {
-	# 有就业/住房压力才提前清阻碍
-	if = {
-		limit = {
-			has_blocker = yes
-			NOT = { has_building_construction = yes }
-			OR = {
-				fc_planet_jobs_warn = yes
-				fc_planet_housing_warn = yes
-			}
-			owner = {
-				resource_stockpile_compare = {
-					resource = energy
-					value > 150
-				}
-			}
-		}
-		random_blocker = {
-			remove_planet_blocker = yes
-		}
-		log = "FC_BUILD|clear_blocker|planet=|planet_name|reason=jobs_housing_pressure"
-	}
-}
-
-# ==================== 月度建设主循环 ====================
-
-# scope: country
 fc_auto_build_cycle = {
+	fc_build_read_income = yes
 	every_owned_planet = {
-		fc_smart_build_district = yes
-		fc_smart_upgrade_building = yes
-		fc_smart_clear_blocker = yes
+		limit = { fc_planet_can_expand = yes }
+		fc_planet_build_one = yes
 	}
 	every_owned_starbase = {
+		limit = {
+			exists = controller
+			controller = { is_same_value = root }
+		}
 		fc_smart_build_starbase = yes
 	}
 	log = "FC_BUILD|CYCLE_COMPLETE|mode=predictive"

@@ -1,34 +1,22 @@
-# fc_build_events.txt - 帝国自动建设事件
-# 月度检查并执行自动建设
-
 namespace = fc_build
 
-# ==================== 月度自动建设循环 ====================
-fc_build.1 = {
-	type = country_event
+country_event = {
+	id = fc_build.1
 	hide_window = yes
 	is_triggered_only = yes
-
-	trigger = {
-		has_country_flag = fc_auto_build_active
-	}
-
+	trigger = { is_ai = no has_country_flag = fc_auto_build_active }
 	immediate = {
-		# 执行智能建设循环（星球特点 + 帝国缺口驱动）
 		fc_auto_build_cycle = yes
-
-		log = "FC_BUILD|CYCLE_COMPLETE|build_active=yes"
+		fc_build_record_history = yes
 	}
 }
 
-# ==================== 手动触发建设 ====================
-fc_build.2 = {
-	type = country_event
+country_event = {
+	id = fc_build.2
 	hide_window = yes
 	is_triggered_only = yes
-
+	trigger = { is_ai = no }
 	immediate = {
 		fc_auto_build_cycle = yes
-		log = "FC_BUILD|MANUAL_CYCLE_COMPLETE"
 	}
 }

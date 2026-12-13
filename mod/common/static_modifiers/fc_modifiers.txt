@@ -25,7 +25,7 @@ fc_mod_bastion = {
 # 狙击 Artillery：远程火力覆盖，近身脆弱
 fc_mod_artillery = {
 	ship_weapon_range_mult = 0.25
-	ship_weapon_damage_mult = 0.20
+	ship_weapon_damage = 0.20
 	ship_armor_mult = -0.15
 	ship_shield_mult = -0.15
 	ship_speed_mult = -0.10
@@ -36,35 +36,35 @@ fc_mod_raider = {
 	ship_speed_mult = 0.30
 	ship_evasion_mult = 0.20
 	ship_disengage_chance_mult = 0.15
-	ship_weapon_damage_mult = -0.15
+	ship_weapon_damage = -0.15
 	ship_hull_mult = -0.20
 }
 
 # 铁砧 Anvil：均衡战列线，无惩罚
 fc_mod_anvil = {
-	ship_weapon_damage_mult = 0.10
+	ship_weapon_damage = 0.10
 	ship_armor_mult = 0.10
 	ship_shield_mult = 0.10
 }
 
 # 载机 Carrier：舰载机投射
 fc_mod_carrier = {
-	strike_craft_damage_mult = 0.30
-	strike_craft_hp_mult = 0.20
-	ship_weapon_damage_mult = -0.10
+	weapon_type_strike_craft_weapon_damage_mult = 0.30
+	weapon_type_strike_craft_speed_mult = 0.20
+	ship_weapon_damage = -0.10
 }
 
 # ==================== 编队协同（限时 modifier） ====================
 
 # 蜂群协同：饱和围攻
 fc_syn_swarm_bonus = {
-	ship_weapon_damage_mult = 0.15
+	ship_weapon_damage = 0.15
 	ship_evasion_mult = 0.10
 }
 
 # 堡垒协同：前锋扛线 + 主力输出
 fc_syn_bastion_bonus = {
-	ship_weapon_damage_mult = 0.10
+	ship_weapon_damage = 0.10
 	ship_shield_mult = 0.15
 }
 
@@ -82,14 +82,14 @@ fc_syn_raider_bonus = {
 
 # 铁砧协同：前锋+主力标准战列线
 fc_syn_anvil_bonus = {
-	ship_weapon_damage_mult = 0.08
+	ship_weapon_damage = 0.08
 	ship_armor_mult = 0.08
 }
 
 # 载机协同：空中掩护
 fc_syn_carrier_bonus = {
 	ship_shield_mult = 0.10
-	strike_craft_damage_mult = 0.15
+	weapon_type_strike_craft_weapon_damage_mult = 0.15
 }
 
 # ==================== 战斗角色基础加成 ====================
@@ -102,14 +102,14 @@ fc_role_vanguard_bonus = {
 
 # 主力 Main Line
 fc_role_main_bonus = {
-	ship_weapon_damage_mult = 0.15
+	ship_weapon_damage = 0.15
 	ship_armor_mult = 0.10
 }
 
 # 支援 Support
 fc_role_support_bonus = {
 	ship_weapon_range_mult = 0.20
-	strike_craft_damage_mult = 0.15
+	weapon_type_strike_craft_weapon_damage_mult = 0.15
 }
 
 # 游击 Flanker

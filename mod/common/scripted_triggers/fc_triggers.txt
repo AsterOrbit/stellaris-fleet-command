@@ -1,7 +1,12 @@
-# fc_triggers.txt - 舰队指挥脚本条件
-# 所有 trigger 以 fc_ 前缀命名，避免与原版/其他 MOD 冲突
+# 舰队条件。排除科研船、运输舰、租借舰及不可移动的太空站。
+fc_military_fleet = {
+	is_ship_class = shipclass_military
+	is_mobile = yes
+	is_leased = no
+	exists = owner
+	is_controlled_by = owner
+}
 
-# 舰队是否已编组（任一编组）
 fc_has_fleet_group = {
 	OR = {
 		has_fleet_flag = fc_group_alpha
@@ -10,53 +15,6 @@ fc_has_fleet_group = {
 	}
 }
 
-# 舰队属于指定编组
-# 用法: fc_is_group = { GROUP = alpha }
-fc_is_group = {
-	OR = {
-		AND = {
-			check_variable = { which = fc_group_var value = 1 }
-			PREV = { always = yes } # 占位，实际用 flag 匹配
-		}
-	}
-}
-
-# 简化版：Alpha 群判断
-fc_is_group_alpha = {
-	has_fleet_flag = fc_group_alpha
-}
-
-# Beta 群判断
-fc_is_group_beta = {
-	has_fleet_flag = fc_group_beta
-}
-
-# Gamma 群判断
-fc_is_group_gamma = {
-	has_fleet_flag = fc_group_gamma
-}
-
-# 星系是否已部署巡逻信标
-fc_has_patrol_beacon = {
-	has_star_flag = fc_patrol_beacon
-}
-
-# 星系是否为快速调动终点
-fc_has_deployment_target = {
-	has_star_flag = fc_deployment_target
-}
-
-# 舰队是否在巡逻中
-fc_is_patrolling = {
-	has_fleet_flag = fc_patrol_active
-}
-
-# 舰队是否启用自动增援
-fc_is_reinforcing = {
-	has_fleet_flag = fc_reinforce_active
-}
-
-# 舰队是否已分配战斗角色
 fc_has_combat_role = {
 	OR = {
 		has_fleet_flag = fc_role_vanguard
@@ -66,16 +24,58 @@ fc_has_combat_role = {
 	}
 }
 
-# 国家是否拥有至少一个巡逻信标
+fc_country_has_target = {
+	any_owned_planet = { has_planet_flag = fc_deployment_target@root }
+}
+
 fc_country_has_beacon = {
-	any_system = {
-		has_star_flag = fc_patrol_beacon
+	count_owned_planet = {
+		limit = { has_planet_flag = fc_patrol_beacon@root }
+		count >= 2
 	}
 }
 
-# 国家是否已设定调动终点
-fc_country_has_target = {
-	any_system = {
-		has_star_flag = fc_deployment_target
+fc_can_receive_orders = {
+	fc_military_fleet = yes
+	fc_has_fleet_group = yes
+	exists = solar_system
+	is_disabled = no
+	is_in_combat = no
+	is_being_repaired = no
+	is_upgrading = no
+}
+
+fc_valid_waypoint = {
+	solar_system = {
+		NOT = { is_same_value = event_target:fc_patroller.solar_system }
+		event_target:fc_patroller = { can_access_system = prev }
+	}
+}
+fc_is_group_alpha = {
+	has_fleet_flag = fc_group_alpha
+}
+
+fc_is_group_beta = {
+	has_fleet_flag = fc_group_beta
+}
+
+fc_is_group_gamma = {
+	has_fleet_flag = fc_group_gamma
+}
+
+# 在国家作用域检查是否至少有一支符合筛选且可达终点的舰队。
+# prevprev 是进入 root 后再进入舰队前的目标星系。
+fc_deployment_ready = {
+	any_owned_planet = {
+		has_planet_flag = fc_deployment_target@root
+		solar_system = {
+			root = {
+				any_owned_fleet = {
+					fc_can_receive_orders = yes
+					$FILTER$ = yes
+					can_access_system = prevprev
+				}
+			}
+		}
 	}
 }

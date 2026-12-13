@@ -1,0 +1,124 @@
+# 舰队作用域，根作用域为派工国家。只在原版判定空闲时接手。
+fc_science_idle_vessel = {
+	is_ship_class = shipclass_science_ship
+	is_controlled_by = root
+	is_leased = no
+	is_fleet_idle = yes
+	is_mobile = yes
+	is_disabled = no
+	is_in_combat = no
+	is_being_repaired = no
+	is_upgrading = no
+	has_auto_move_target = no
+	NOT = { has_fleet_order = auto_explore_order }
+	NOT = { has_fleet_flag = fc_science_dispatched }
+	exists = solar_system
+}
+
+fc_science_can_work = {
+	fc_science_idle_vessel = yes
+	exists = leader
+	leader = { leader_class = scientist }
+}
+
+# 星系作用域。只考虑派工时的情况，途中仍可能出现新威胁。
+fc_science_no_hostiles = {
+	NOT = {
+		any_fleet_in_system = {
+			exists = owner
+			owner = { is_hostile = root }
+		}
+	}
+}
+
+# 只在相邻星系中筛选，把开销较高的可达性检查放在最后。
+fc_science_frontier = {
+	NOT = { exists = owner }
+	NOT = { has_star_flag = fc_science_visited@root }
+	is_surveyed = { who = root status = no }
+	exists = star
+	NOT = { has_star_flag = fc_science_debris_claim@root }
+	NOT = { has_star_flag = fc_science_debris_visited@root }
+	fc_science_no_hostiles = yes
+	event_target:fc_science_vessel = { can_access_system = prev }
+}
+
+# 残骸作用域。脚本不提供潜在科技清单，舰型和强制研究标记仅用于估值。
+fc_science_priority_debris = {
+	must_scavenge = no
+	OR = {
+		must_research = yes
+		num_ships_in_debris = { ship_size = titan value > 0 }
+		num_ships_in_debris = { ship_size = battleship value > 0 }
+	}
+}
+
+fc_science_valuable_debris = {
+	must_scavenge = no
+	OR = {
+		fc_science_priority_debris = yes
+		num_ships_in_debris = { ship_size = cruiser value >= 3 }
+	}
+}
+
+fc_science_debris_target = {
+	fc_science_valuable_debris = yes
+	exists = solar_system
+	# 普通战场出现高优先级残骸时允许升级，未过预订期仍不重复派船。
+	OR = {
+		NOT = { solar_system = { has_star_flag = fc_science_debris_visited@root } }
+		AND = {
+			fc_science_priority_debris = yes
+			NOT = { solar_system = { has_star_flag = fc_science_priority_seen@root } }
+		}
+	}
+	solar_system = {
+		NOT = { has_star_flag = fc_science_debris_claim@root }
+		fc_science_no_hostiles = yes
+		event_target:fc_science_vessel = { can_access_system = prev }
+	}
+}
+
+# 只在本船到达已预订战场且仍有合格残骸时等待玩家下达原版研究命令。
+fc_science_waiting_for_analysis = {
+	has_fleet_flag = fc_science_analysis_wait
+	solar_system = { has_star_flag = fc_science_arrival@prev }
+	root = {
+		any_available_debris = {
+			fc_science_valuable_debris = yes
+			solar_system = { is_same_value = event_target:fc_science_vessel.solar_system }
+		}
+	}
+}
+
+fc_science_idle_scientist = {
+	leader_class = scientist
+	is_idle = yes
+	is_hidden = no
+	is_heir = no
+	is_ruler = no
+	is_councilor = no
+}
+
+fc_science_available_scientist = {
+	fc_science_idle_scientist = yes
+	OR = {
+		NOT = { has_leader_flag = fc_science_payment_pending }
+		root = {
+			NOT = { has_country_flag = fc_science_hire_cooldown }
+			resource_stockpile_compare = { resource = unity value >= 400 }
+		}
+	}
+}
+
+# 这里的 3 人是本功能的招募预算限制，独立于原版动态领袖容量。
+fc_science_can_hire = {
+	has_country_flag = fc_science_staffing
+	NOT = { has_country_flag = fc_science_hire_cooldown }
+	resource_stockpile_compare = { resource = unity value >= 400 }
+	NOT = { any_owned_leader = { fc_science_idle_scientist = yes has_leader_flag = fc_science_payment_pending } }
+	count_owned_leader = {
+		limit = { leader_class = scientist }
+		count < 3
+	}
+}

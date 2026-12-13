@@ -1,456 +1,289 @@
-# fc_decisions.txt - 星球决议（舰队编组/信标/终点标记/战斗角色）
-# 决议在星球面板操作，作用于所在恒星系的舰队或星系本身
-
-# ==================== 巡逻信标 ====================
-
+# 星球决议中 root 是星球，from 是执行决议的国家。标记保存在星球上，查询只遍历本国殖民地。
 fc_decision_deploy_beacon = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
-		NOT = { solar_system = { has_star_flag = fc_patrol_beacon } }
+		owner = { is_ai = no }
+		NOT = { solar_system = { any_system_colony = { has_planet_flag = fc_patrol_beacon@from } } }
 	}
 	allow = {
-		NOT = { solar_system = { has_star_flag = fc_patrol_beacon } }
+		from = { count_owned_planet = { limit = { has_planet_flag = fc_patrol_beacon@from } count < 3 } }
 	}
 	effect = {
-		solar_system = {
-			# 设置信标编号（依次分配）
-			if = {
-				limit = { NOT = { has_star_flag = fc_beacon_1 } }
-				set_star_flag = fc_beacon_1
-			}
-			else_if = {
-				limit = { NOT = { has_star_flag = fc_beacon_2 } }
-				set_star_flag = fc_beacon_2
-			}
-			else_if = {
-				limit = { NOT = { has_star_flag = fc_beacon_3 } }
-				set_star_flag = fc_beacon_3
-			}
-			set_star_flag = fc_patrol_beacon
+		if = {
+			limit = { from = { NOT = { any_owned_planet = { has_planet_flag = fc_beacon_1@from } } } }
+			set_planet_flag = fc_beacon_1@from
+			set_planet_flag = fc_patrol_beacon@from
+		}
+		else_if = {
+			limit = { from = { NOT = { any_owned_planet = { has_planet_flag = fc_beacon_2@from } } } }
+			set_planet_flag = fc_beacon_2@from
+			set_planet_flag = fc_patrol_beacon@from
+		}
+		else_if = {
+			limit = { from = { NOT = { any_owned_planet = { has_planet_flag = fc_beacon_3@from } } } }
+			set_planet_flag = fc_beacon_3@from
+			set_planet_flag = fc_patrol_beacon@from
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 25
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 25 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_remove_beacon = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
-		solar_system = { has_star_flag = fc_patrol_beacon }
+		owner = { is_ai = no }
+		has_planet_flag = fc_patrol_beacon@from
 	}
 	allow = {
-		solar_system = { has_star_flag = fc_patrol_beacon }
+		always = yes
 	}
 	effect = {
-		solar_system = {
-			clear_star_flag = fc_patrol_beacon
-			clear_star_flag = fc_beacon_1
-			clear_star_flag = fc_beacon_2
-			clear_star_flag = fc_beacon_3
-		}
+		remove_planet_flag = fc_patrol_beacon@from
+		remove_planet_flag = fc_beacon_1@from
+		remove_planet_flag = fc_beacon_2@from
+		remove_planet_flag = fc_beacon_3@from
 	}
-	resources = {
-		category = decisions
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions }
+	ai_weight = { weight = 0 }
 }
-
-# ==================== 快速调动终点 ====================
 
 fc_decision_set_target = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
-		NOT = { solar_system = { has_star_flag = fc_deployment_target } }
+		owner = { is_ai = no }
+		NOT = { has_planet_flag = fc_deployment_target@from }
 	}
 	allow = {
-		NOT = { solar_system = { has_star_flag = fc_deployment_target } }
+		always = yes
 	}
 	effect = {
-		solar_system = {
-			# 清除旧终点标记（全局唯一）
-			every_system = {
-				limit = { has_star_flag = fc_deployment_target }
-				clear_star_flag = fc_deployment_target
+		from = {
+			every_owned_planet = {
+				limit = { has_planet_flag = fc_deployment_target@from }
+				remove_planet_flag = fc_deployment_target@from
 			}
-			set_star_flag = fc_deployment_target
 		}
+		set_planet_flag = fc_deployment_target@from
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 15
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 15 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_clear_target = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
-		solar_system = { has_star_flag = fc_deployment_target }
+		owner = { is_ai = no }
+		has_planet_flag = fc_deployment_target@from
 	}
 	allow = {
-		solar_system = { has_star_flag = fc_deployment_target }
+		always = yes
 	}
 	effect = {
-		solar_system = {
-			clear_star_flag = fc_deployment_target
-		}
+		remove_planet_flag = fc_deployment_target@from
 	}
-	resources = {
-		category = decisions
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions }
+	ai_weight = { weight = 0 }
 }
-
-# ==================== 舰队编组 ====================
 
 fc_decision_group_alpha = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				# 清除其他编组后设为 Alpha
-				clear_fleet_flag = fc_group_beta
-				clear_fleet_flag = fc_group_gamma
-				set_fleet_flag = fc_group_alpha
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_group_alpha = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 5
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 5 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_group_beta = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_group_alpha
-				clear_fleet_flag = fc_group_gamma
-				set_fleet_flag = fc_group_beta
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_group_beta = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 5
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 5 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_group_gamma = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_group_alpha
-				clear_fleet_flag = fc_group_beta
-				set_fleet_flag = fc_group_gamma
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_group_gamma = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 5
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 5 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_group_clear = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-			fc_has_fleet_group = yes
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes fc_has_fleet_group = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_group_alpha
-				clear_fleet_flag = fc_group_beta
-				clear_fleet_flag = fc_group_gamma
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes fc_has_fleet_group = yes }
+				fc_group_clear = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions }
+	ai_weight = { weight = 0 }
 }
-
-# ==================== 战斗角色分配 ====================
 
 fc_decision_role_vanguard = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				# 清除其他角色
-				clear_fleet_flag = fc_role_main
-				clear_fleet_flag = fc_role_support
-				clear_fleet_flag = fc_role_flanker
-				set_fleet_flag = fc_role_vanguard
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_role_vanguard = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 10
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 10 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_role_main = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_role_vanguard
-				clear_fleet_flag = fc_role_support
-				clear_fleet_flag = fc_role_flanker
-				set_fleet_flag = fc_role_main
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_role_main = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 10
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 10 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_role_support = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_role_vanguard
-				clear_fleet_flag = fc_role_main
-				clear_fleet_flag = fc_role_flanker
-				set_fleet_flag = fc_role_support
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_role_support = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 10
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 10 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_role_flanker = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_role_vanguard
-				clear_fleet_flag = fc_role_main
-				clear_fleet_flag = fc_role_support
-				set_fleet_flag = fc_role_flanker
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes }
+				fc_role_flanker = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-		cost = {
-			influence = 10
-		}
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions cost = { influence = 10 } }
+	ai_weight = { weight = 0 }
 }
 
 fc_decision_role_clear = {
 	owned_planets_only = yes
-	icon = "decision_situation"
-
+	icon = "decision_planetary_prospecting"
 	potential = {
+		owner = { is_ai = no }
 		always = yes
 	}
 	allow = {
-		any_fleet = {
-			in_system = root.solar_system
-			is_owned_by = root.owner
-			fc_has_combat_role = yes
-		}
+		solar_system = { any_fleet_in_system = { is_owned_by = from fc_military_fleet = yes fc_has_combat_role = yes } }
 	}
 	effect = {
 		solar_system = {
-			every_fleet = {
-				limit = {
-					is_owned_by = root.owner
-				}
-				clear_fleet_flag = fc_role_vanguard
-				clear_fleet_flag = fc_role_main
-				clear_fleet_flag = fc_role_support
-				clear_fleet_flag = fc_role_flanker
+			every_fleet_in_system = {
+				limit = { is_owned_by = from fc_military_fleet = yes fc_has_combat_role = yes }
+				fc_role_clear = yes
 			}
 		}
 	}
-	resources = {
-		category = decisions
-	}
-	ai_weight = {
-		weight = 0
-	}
+	resources = { category = decisions }
+	ai_weight = { weight = 0 }
 }

@@ -1,0 +1,147 @@
+fc_count_hulls = {
+	set_variable = { which = fc_now_corvette value = 0 }
+	set_variable = { which = fc_now_frigate value = 0 }
+	set_variable = { which = fc_now_destroyer value = 0 }
+	set_variable = { which = fc_now_cruiser value = 0 }
+	set_variable = { which = fc_now_battleship value = 0 }
+	every_owned_ship = {
+		if = {
+			limit = { is_ship_size = corvette }
+			fleet = { change_variable = { which = fc_now_corvette value = 1 } }
+		}
+		else_if = {
+			limit = { is_ship_size = frigate }
+			fleet = { change_variable = { which = fc_now_frigate value = 1 } }
+		}
+		else_if = {
+			limit = { is_ship_size = destroyer }
+			fleet = { change_variable = { which = fc_now_destroyer value = 1 } }
+		}
+		else_if = {
+			limit = { is_ship_size = cruiser }
+			fleet = { change_variable = { which = fc_now_cruiser value = 1 } }
+		}
+		else_if = {
+			limit = { is_ship_size = battleship }
+			fleet = { change_variable = { which = fc_now_battleship value = 1 } }
+		}
+	}
+}
+
+fc_enable_reinforce = {
+	fc_count_hulls = yes
+	set_variable = { which = fc_base_corvette value = fc_now_corvette }
+	set_variable = { which = fc_base_frigate value = fc_now_frigate }
+	set_variable = { which = fc_base_destroyer value = fc_now_destroyer }
+	set_variable = { which = fc_base_cruiser value = fc_now_cruiser }
+	set_variable = { which = fc_base_battleship value = fc_now_battleship }
+	set_fleet_flag = fc_reinforce_active
+	set_fleet_flag = fc_manifest_ready
+}
+
+fc_disable_reinforce = {
+	remove_fleet_flag = fc_reinforce_active
+	remove_fleet_flag = fc_manifest_ready
+}
+
+fc_reinforce_on = {
+	set_country_flag = fc_auto_reinforce_active
+	every_owned_fleet = {
+		limit = { fc_has_fleet_group = yes fc_military_fleet = yes }
+		fc_enable_reinforce = yes
+	}
+}
+
+fc_reinforce_off = {
+	remove_country_flag = fc_auto_reinforce_active
+	every_owned_fleet = { fc_disable_reinforce = yes }
+}
+
+# 只使用本国现有设计。价格为本模组的固定补给费，与船坞队列独立。
+fc_replace_hull = {
+	save_event_target_as = fc_recipient
+	set_variable = { which = fc_before_ship_count value = trigger:num_ships }
+	owner = {
+		random_owned_design = {
+			limit = { is_ship_size = $HULL$ }
+			save_event_target_as = fc_replacement_design
+			event_target:fc_recipient = {
+				create_ship = { name = random design = event_target:fc_replacement_design }
+				if = {
+					limit = { check_variable = { which = fc_before_ship_count value < trigger:num_ships } }
+					owner = { add_resource = { alloys = -$PRICE$ } }
+					set_timed_fleet_flag = { flag = fc_reinforced_recently days = 30 }
+				}
+			}
+		}
+	}
+}
+
+fc_reinforce_fleet = {
+	# 按常规舰型的指挥点数保留容量，避免换编后在满编舰队中强行补船。
+	set_variable = { which = fc_before_1 value = owner.fc_command_limit }
+	subtract_variable = { which = fc_before_1 value = 1 }
+	set_variable = { which = fc_before_2 value = owner.fc_command_limit }
+	subtract_variable = { which = fc_before_2 value = 2 }
+	set_variable = { which = fc_before_4 value = owner.fc_command_limit }
+	subtract_variable = { which = fc_before_4 value = 4 }
+	set_variable = { which = fc_before_8 value = owner.fc_command_limit }
+	subtract_variable = { which = fc_before_8 value = 8 }
+
+	fc_count_hulls = yes
+	if = {
+		limit = {
+			check_variable = { which = fc_now_battleship value < fc_base_battleship }
+			count_used_naval_cap = { limit = { always = yes } count <= fc_before_8 }
+			owner = {
+				resource_stockpile_compare = { resource = alloys value >= 1000 }
+				any_owned_design = { is_ship_size = battleship }
+			}
+		}
+		fc_replace_hull = { HULL = battleship PRICE = 1000 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { which = fc_now_cruiser value < fc_base_cruiser }
+			count_used_naval_cap = { limit = { always = yes } count <= fc_before_4 }
+			owner = {
+				resource_stockpile_compare = { resource = alloys value >= 500 }
+				any_owned_design = { is_ship_size = cruiser }
+			}
+		}
+		fc_replace_hull = { HULL = cruiser PRICE = 500 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { which = fc_now_destroyer value < fc_base_destroyer }
+			count_used_naval_cap = { limit = { always = yes } count <= fc_before_2 }
+			owner = {
+				resource_stockpile_compare = { resource = alloys value >= 250 }
+				any_owned_design = { is_ship_size = destroyer }
+			}
+		}
+		fc_replace_hull = { HULL = destroyer PRICE = 250 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { which = fc_now_frigate value < fc_base_frigate }
+			count_used_naval_cap = { limit = { always = yes } count <= fc_before_1 }
+			owner = {
+				resource_stockpile_compare = { resource = alloys value >= 150 }
+				any_owned_design = { is_ship_size = frigate }
+			}
+		}
+		fc_replace_hull = { HULL = frigate PRICE = 150 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { which = fc_now_corvette value < fc_base_corvette }
+			count_used_naval_cap = { limit = { always = yes } count <= fc_before_1 }
+			owner = {
+				resource_stockpile_compare = { resource = alloys value >= 120 }
+				any_owned_design = { is_ship_size = corvette }
+			}
+		}
+		fc_replace_hull = { HULL = corvette PRICE = 120 }
+	}
+}

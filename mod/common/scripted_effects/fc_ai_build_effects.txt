@@ -1,81 +1,75 @@
-# fc_ai_build_effects.txt - AI 建设控制指令
-# 供外部 AI 通过控制台调用，控制帝国自动建设
-
-# ==================== 建设开关 ====================
-
-# AI：开启自动建设
 fc_ai_cmd_build_on = {
-	set_country_flag = fc_auto_build_active
-	log = "FC_AI|CMD|build_on|executed"
-}
-
-# AI：关闭自动建设
-fc_ai_cmd_build_off = {
-	clear_country_flag = fc_auto_build_active
-	log = "FC_AI|CMD|build_off|executed"
-}
-
-# AI：手动触发一轮建设
-fc_ai_cmd_build_cycle = {
-	fc_auto_build_cycle = yes
-	every_owned_planet = {
-		fc_auto_build_district = yes
-		fc_auto_upgrade_buildings = yes
+	if = {
+		limit = { is_scope_type = country is_ai = no NOT = { has_country_flag = fc_auto_build_active } }
+		fc_build_on = yes
+		log = "FC_AI|CMD|build_on|requested"
 	}
-	log = "FC_AI|CMD|build_cycle|executed"
+	else = { log = "FC_AI|CMD|build_on|rejected" }
 }
 
-# ==================== 建设优先级 ====================
+fc_ai_cmd_build_off = {
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_build_off = yes
+		log = "FC_AI|CMD|build_off|requested"
+	}
+	else = { log = "FC_AI|CMD|build_off|rejected" }
+}
 
-# AI：优先合金（军事）
+fc_ai_cmd_build_cycle = {
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_auto_build_cycle = yes
+		log = "FC_AI|CMD|build_cycle|requested"
+	}
+	else = { log = "FC_AI|CMD|build_cycle|rejected" }
+}
+
 fc_ai_cmd_build_priority_alloys = {
-	# 清除其他优先级
-	clear_country_flag = fc_build_priority_energy
-	clear_country_flag = fc_build_priority_research
-	clear_country_flag = fc_build_priority_minerals
-	set_country_flag = fc_build_priority_alloys
-	log = "FC_AI|CMD|build_priority|priority=alloys"
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_build_prefer_alloys = yes
+		log = "FC_AI|CMD|build_priority_alloys|requested"
+	}
+	else = { log = "FC_AI|CMD|build_priority_alloys|rejected" }
 }
 
-# AI：优先能源
 fc_ai_cmd_build_priority_energy = {
-	clear_country_flag = fc_build_priority_alloys
-	clear_country_flag = fc_build_priority_research
-	clear_country_flag = fc_build_priority_minerals
-	set_country_flag = fc_build_priority_energy
-	log = "FC_AI|CMD|build_priority|priority=energy"
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_build_prefer_energy = yes
+		log = "FC_AI|CMD|build_priority_energy|requested"
+	}
+	else = { log = "FC_AI|CMD|build_priority_energy|rejected" }
 }
 
-# AI：优先科研
-fc_ai_cmd_build_priority_research = {
-	clear_country_flag = fc_build_priority_alloys
-	clear_country_flag = fc_build_priority_energy
-	clear_country_flag = fc_build_priority_minerals
-	set_country_flag = fc_build_priority_research
-	log = "FC_AI|CMD|build_priority|priority=research"
-}
-
-# AI：优先矿物
 fc_ai_cmd_build_priority_minerals = {
-	clear_country_flag = fc_build_priority_alloys
-	clear_country_flag = fc_build_priority_energy
-	clear_country_flag = fc_build_priority_research
-	set_country_flag = fc_build_priority_minerals
-	log = "FC_AI|CMD|build_priority|priority=minerals"
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_build_prefer_minerals = yes
+		log = "FC_AI|CMD|build_priority_minerals|requested"
+	}
+	else = { log = "FC_AI|CMD|build_priority_minerals|rejected" }
 }
 
-# AI：重置为综合发展
+fc_ai_cmd_build_priority_research = {
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_build_prefer_research = yes
+		log = "FC_AI|CMD|build_priority_research|requested"
+	}
+	else = { log = "FC_AI|CMD|build_priority_research|rejected" }
+}
+
 fc_ai_cmd_build_priority_balanced = {
-	clear_country_flag = fc_build_priority_alloys
-	clear_country_flag = fc_build_priority_energy
-	clear_country_flag = fc_build_priority_research
-	clear_country_flag = fc_build_priority_minerals
-	log = "FC_AI|CMD|build_priority|priority=balanced"
+	if = {
+		limit = { is_scope_type = country is_ai = no }
+		fc_build_prefer_balanced = yes
+		log = "FC_AI|CMD|build_priority_balanced|requested"
+	}
+	else = { log = "FC_AI|CMD|build_priority_balanced|rejected" }
 }
 
-# ==================== 建设状态查询 ====================
-
-# AI：导出建设状态
 fc_ai_cmd_build_status = {
 	# 星球数
 	set_variable = { which = fc_build_planet_count value = 0 }
@@ -91,7 +85,7 @@ fc_ai_cmd_build_status = {
 	}
 
 	# 输出
-	log = "FC_AI|BUILD_STATUS|planets=|fc_build_planet_count|constructing=|fc_build_active_count"
+	log = "FC_AI|BUILD_STATUS|planets=[This.fc_build_planet_count]|constructing=[This.fc_build_active_count]"
 
 	# 当前优先级
 	if = {

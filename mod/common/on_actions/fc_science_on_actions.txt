@@ -1,0 +1,4 @@
+# 使用有国家作用域的月度脉冲。
+on_monthly_pulse_country = {
+	events = { fc_science.1 }
+}

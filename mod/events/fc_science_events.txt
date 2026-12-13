@@ -1,0 +1,30 @@
+namespace = fc_science
+
+country_event = {
+	id = fc_science.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+		has_country_flag = fc_science_active
+	}
+
+	immediate = {
+		# 先让已有科学家的船接单，避免空船抢单导致不必要的招募。
+		every_owned_fleet = {
+			limit = { fc_science_can_work = yes }
+			fc_science_dispatch = yes
+		}
+		if = {
+			limit = { has_country_flag = fc_science_staffing }
+			every_owned_fleet = {
+				limit = {
+					fc_science_idle_vessel = yes
+					NOT = { exists = leader }
+				}
+				fc_science_dispatch = yes
+			}
+		}
+	}
+}

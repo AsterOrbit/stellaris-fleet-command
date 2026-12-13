@@ -1,19 +1,16 @@
-# fc_on_actions.txt - 事件挂接
-# 将舰队指挥事件挂接到游戏全局事件触发器
-
-# 月度脉冲：巡逻推进、自动增援、编队协同检测、自动建设
-on_monthly_pulse = {
+# 这些事件均以国家为根作用域。
+on_monthly_pulse_country = {
 	events = {
-		fc_patrol.1
 		fc_reinforce.1
+		fc_patrol.1
 		fc_combat.1
 		fc_build.1
 	}
 }
-
-# 年度脉冲：清理过期标记（兜底）
-on_yearly_pulse = {
-	events = {
-		fc_cleanup.1
-	}
+on_entering_battle = {
+	events = { fc_combat.1 }
 }
+
+on_planet_transfer = { events = { fc_planet.1 } }
+on_planet_ownerless = { events = { fc_planet.1 } }
+on_district_queued = { events = { fc_planet.2 } }

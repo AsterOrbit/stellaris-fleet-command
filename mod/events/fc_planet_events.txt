@@ -1,0 +1,30 @@
+namespace = fc_planet
+
+planet_event = {
+	id = fc_planet.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { exists = from }
+	immediate = {
+		# 丢失殖民地时清除原属国的信标、终点和历史值，防止重占后旧标记复活。
+		remove_planet_flag = fc_deployment_target@from
+		remove_planet_flag = fc_patrol_beacon@from
+		remove_planet_flag = fc_beacon_1@from
+		remove_planet_flag = fc_beacon_2@from
+		remove_planet_flag = fc_beacon_3@from
+		remove_planet_flag = fc_build_pending
+		remove_planet_flag = fc_build_recent
+		clear_variable = fc_previous_pop
+	}
+}
+
+planet_event = {
+	id = fc_planet.2
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_planet_flag = fc_build_pending }
+	immediate = {
+		remove_planet_flag = fc_build_pending
+		set_timed_planet_flag = { flag = fc_build_recent days = 360 }
+	}
+}

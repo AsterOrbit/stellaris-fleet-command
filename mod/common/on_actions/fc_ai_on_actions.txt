@@ -1,9 +1,3 @@
-# fc_ai_on_actions.txt - AI 接口事件挂接
-# 月度自动导出状态，供外部 AI 轮询读取
-
-# 月度脉冲：状态导出
-on_monthly_pulse = {
-	events = {
-		fc_ai.1
-	}
+on_monthly_pulse_country = {
+	events = { fc_ai.1 }
 }

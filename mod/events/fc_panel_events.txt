@@ -1,0 +1,437 @@
+namespace = fc_panel
+
+country_event = {
+	id = fc_panel.1
+	title = fc_panel.1.title
+	desc = fc_panel.1.desc
+	is_triggered_only = yes
+	trigger = { is_ai = no }
+	immediate = { fc_ai_collect_counts = yes }
+	option = {
+		name = fc_panel.2.title
+		country_event = { id = fc_panel.2 }
+	}
+
+	option = {
+		name = fc_panel.3.title
+		country_event = { id = fc_panel.3 }
+	}
+
+	option = {
+		name = fc_panel.4.title
+		country_event = { id = fc_panel.4 }
+	}
+
+	option = {
+		name = fc_panel.5.title
+		country_event = { id = fc_panel.5 }
+	}
+
+	option = {
+		name = fc_panel.6.title
+		country_event = { id = fc_panel.6 }
+	}
+
+	option = {
+		name = fc_panel_close
+	}
+}
+
+country_event = {
+	id = fc_panel.2
+	title = fc_panel.2.title
+	desc = fc_panel.2.desc
+	is_triggered_only = yes
+	trigger = { is_ai = no }
+	option = {
+		name = fc_panel_patrol
+		trigger = {
+			is_ai = no
+			NOT = { has_country_flag = fc_patrol_protocol_active }
+		}
+
+		allow = {
+			fc_country_has_beacon = yes any_owned_fleet = { fc_has_fleet_group = yes }
+			resource_stockpile_compare = { resource = influence value >= 25 }
+		}
+
+		add_resource = { influence = -25 }
+		fc_start_patrol = yes
+	}
+
+	option = {
+		name = edict_fc_edict_patrol_stop
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_patrol_protocol_active
+		}
+
+		fc_cancel_patrol = yes
+	}
+
+	option = {
+		name = fc_panel_auto_reinforce
+		trigger = {
+			is_ai = no
+			NOT = { has_country_flag = fc_auto_reinforce_active }
+		}
+
+		allow = {
+			has_technology = tech_destroyers any_owned_fleet = { fc_has_fleet_group = yes }
+			resource_stockpile_compare = { resource = influence value >= 50 }
+			resource_stockpile_compare = { resource = energy value >= 200 }
+		}
+
+		add_resource = { influence = -50 energy = -200 }
+		fc_reinforce_on = yes
+	}
+
+	option = {
+		name = edict_fc_edict_auto_reinforce_stop
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_auto_reinforce_active
+		}
+
+		fc_reinforce_off = yes
+	}
+
+	option = {
+		name = fc_panel_back
+		country_event = { id = fc_panel.1 }
+	}
+
+	option = {
+		name = fc_panel_close
+	}
+}
+
+country_event = {
+	id = fc_panel.3
+	title = fc_panel.3.title
+	desc = fc_panel.3.desc
+	is_triggered_only = yes
+	trigger = { is_ai = no }
+	option = {
+		name = fc_panel_rapid_deploy_all
+		trigger = {
+			is_ai = no
+			fc_country_has_target = yes
+		}
+
+		allow = {
+			fc_deployment_ready = { FILTER = fc_has_fleet_group }
+			resource_stockpile_compare = { resource = influence value >= 50 }
+		}
+
+		add_resource = { influence = -50 }
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_has_fleet_group }
+		country_event = { id = fc_deploy.1 }
+	}
+
+	option = {
+		name = fc_panel_rapid_deploy_alpha
+		trigger = {
+			is_ai = no
+			fc_country_has_target = yes
+		}
+
+		allow = {
+			fc_deployment_ready = { FILTER = fc_is_group_alpha }
+			resource_stockpile_compare = { resource = influence value >= 30 }
+		}
+
+		add_resource = { influence = -30 }
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_is_group_alpha }
+		country_event = { id = fc_deploy.1 }
+	}
+
+	option = {
+		name = fc_panel_rapid_deploy_beta
+		trigger = {
+			is_ai = no
+			fc_country_has_target = yes
+		}
+
+		allow = {
+			fc_deployment_ready = { FILTER = fc_is_group_beta }
+			resource_stockpile_compare = { resource = influence value >= 30 }
+		}
+
+		add_resource = { influence = -30 }
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_is_group_beta }
+		country_event = { id = fc_deploy.1 }
+	}
+
+	option = {
+		name = fc_panel_rapid_deploy_gamma
+		trigger = {
+			is_ai = no
+			fc_country_has_target = yes
+		}
+
+		allow = {
+			fc_deployment_ready = { FILTER = fc_is_group_gamma }
+			resource_stockpile_compare = { resource = influence value >= 30 }
+		}
+
+		add_resource = { influence = -30 }
+		set_variable = { which = fc_deploy_count value = 0 }
+		fc_deploy_selected = { FILTER = fc_is_group_gamma }
+		country_event = { id = fc_deploy.1 }
+	}
+
+	option = {
+		name = fc_panel_back
+		country_event = { id = fc_panel.1 }
+	}
+
+	option = {
+		name = fc_panel_close
+	}
+}
+
+country_event = {
+	id = fc_panel.4
+	title = fc_panel.4.title
+	desc = fc_panel.4.desc
+	is_triggered_only = yes
+	trigger = { is_ai = no }
+	option = {
+		name = fc_panel_doctrine_swarm
+		trigger = {
+			is_ai = no
+		}
+
+		allow = {
+			NOT = { has_country_flag = fc_doctrine_swarm }
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+
+		add_resource = { influence = -100 }
+		fc_set_doctrine = { TYPE = swarm }
+	}
+
+	option = {
+		name = fc_panel_doctrine_bastion
+		trigger = {
+			is_ai = no
+		}
+
+		allow = {
+			NOT = { has_country_flag = fc_doctrine_bastion }
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+
+		add_resource = { influence = -100 }
+		fc_set_doctrine = { TYPE = bastion }
+	}
+
+	option = {
+		name = fc_panel_doctrine_artillery
+		trigger = {
+			is_ai = no
+		}
+
+		allow = {
+			NOT = { has_country_flag = fc_doctrine_artillery }
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+
+		add_resource = { influence = -100 }
+		fc_set_doctrine = { TYPE = artillery }
+	}
+
+	option = {
+		name = fc_panel_doctrine_raider
+		trigger = {
+			is_ai = no
+		}
+
+		allow = {
+			NOT = { has_country_flag = fc_doctrine_raider }
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+
+		add_resource = { influence = -100 }
+		fc_set_doctrine = { TYPE = raider }
+	}
+
+	option = {
+		name = fc_panel_doctrine_anvil
+		trigger = {
+			is_ai = no
+		}
+
+		allow = {
+			NOT = { has_country_flag = fc_doctrine_anvil }
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+
+		add_resource = { influence = -100 }
+		fc_set_doctrine = { TYPE = anvil }
+	}
+
+	option = {
+		name = fc_panel_doctrine_carrier
+		trigger = {
+			is_ai = no
+		}
+
+		allow = {
+			NOT = { has_country_flag = fc_doctrine_carrier } has_technology = tech_strike_craft_1
+			resource_stockpile_compare = { resource = influence value >= 100 }
+		}
+
+		add_resource = { influence = -100 }
+		fc_set_doctrine = { TYPE = carrier }
+	}
+
+	option = {
+		name = edict_fc_edict_doctrine_clear
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_doctrine_active
+		}
+
+		fc_clear_doctrines = yes
+	}
+
+	option = {
+		name = fc_panel_back
+		country_event = { id = fc_panel.1 }
+	}
+
+	option = {
+		name = fc_panel_close
+	}
+}
+
+country_event = {
+	id = fc_panel.5
+	title = fc_panel.5.title
+	desc = fc_panel.5.desc
+	is_triggered_only = yes
+	trigger = { is_ai = no }
+	option = {
+		name = edict_fc_science_start
+		trigger = {
+			is_ai = no
+			NOT = { has_country_flag = fc_science_active }
+		}
+
+		set_country_flag = fc_science_active
+		country_event = { id = fc_science.1 }
+	}
+
+	option = {
+		name = edict_fc_science_stop
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_science_active
+		}
+
+		remove_country_flag = fc_science_active
+		remove_country_flag = fc_science_staffing
+	}
+
+	option = {
+		name = edict_fc_science_staffing_start
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_science_active
+			NOT = { has_country_flag = fc_science_staffing }
+		}
+
+		set_country_flag = fc_science_staffing
+		country_event = { id = fc_science.1 }
+	}
+
+	option = {
+		name = edict_fc_science_staffing_stop
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_science_staffing
+		}
+
+		remove_country_flag = fc_science_staffing
+	}
+
+	option = {
+		name = fc_panel_back
+		country_event = { id = fc_panel.1 }
+	}
+
+	option = {
+		name = fc_panel_close
+	}
+}
+
+country_event = {
+	id = fc_panel.6
+	title = fc_panel.6.title
+	desc = fc_panel.6.desc
+	is_triggered_only = yes
+	trigger = { is_ai = no }
+	option = {
+		name = fc_panel_auto_build
+		trigger = {
+			is_ai = no
+			NOT = { has_country_flag = fc_auto_build_active }
+		}
+
+		allow = {
+			resource_stockpile_compare = { resource = influence value >= 50 }
+		}
+
+		add_resource = { influence = -50 }
+		fc_build_on = yes
+	}
+
+	option = {
+		name = edict_fc_edict_auto_build_stop
+		trigger = {
+			is_ai = no
+			has_country_flag = fc_auto_build_active
+		}
+
+		fc_build_off = yes
+	}
+
+	option = {
+		name = fc_prefer_alloys
+		fc_build_prefer_alloys = yes
+	}
+
+	option = {
+		name = fc_prefer_energy
+		fc_build_prefer_energy = yes
+	}
+
+	option = {
+		name = fc_prefer_minerals
+		fc_build_prefer_minerals = yes
+	}
+
+	option = {
+		name = fc_prefer_research
+		fc_build_prefer_research = yes
+	}
+
+	option = {
+		name = fc_prefer_balanced
+		fc_build_prefer_balanced = yes
+	}
+
+	option = {
+		name = fc_panel_back
+		country_event = { id = fc_panel.1 }
+	}
+
+	option = {
+		name = fc_panel_close
+	}
+}

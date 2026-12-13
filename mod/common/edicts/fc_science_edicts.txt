@@ -1,0 +1,58 @@
+# 派工和付费招募分别授权，重新开启派工时默认不花费凝聚力。
+fc_science_start = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { } }
+	potential = {
+		is_ai = no
+		NOT = { has_country_flag = fc_science_active }
+	}
+	effect = {
+		set_country_flag = fc_science_active
+		country_event = { id = fc_science.1 }
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_science_stop = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_science_active
+	}
+	effect = {
+		remove_country_flag = fc_science_active
+		remove_country_flag = fc_science_staffing
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_science_staffing_start = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_science_active
+		NOT = { has_country_flag = fc_science_staffing }
+	}
+	effect = {
+		set_country_flag = fc_science_staffing
+		country_event = { id = fc_science.1 }
+	}
+	ai_weight = { weight = 0 }
+}
+
+fc_science_staffing_stop = {
+	length = 0
+	icon = GFX_edict_type_policy
+	resources = { category = edicts cost = { } }
+	potential = {
+		is_ai = no
+		has_country_flag = fc_science_staffing
+	}
+	effect = { remove_country_flag = fc_science_staffing }
+	ai_weight = { weight = 0 }
+}

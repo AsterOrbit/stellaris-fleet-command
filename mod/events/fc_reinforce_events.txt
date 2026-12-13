@@ -1,49 +1,33 @@
-# fc_reinforce_events.txt - 自动增援事件
 namespace = fc_reinforce
 
-# 月度自动增援检查
-# 检查所有启用增援的舰队，舰船数不足则补充
-fc_reinforce.1 = {
-	type = country_event
+country_event = {
+	id = fc_reinforce.1
 	hide_window = yes
 	is_triggered_only = yes
-
-	trigger = {
-		has_country_flag = fc_auto_reinforce_active
-	}
-
+	trigger = { is_ai = no has_country_flag = fc_auto_reinforce_active }
 	immediate = {
+		set_variable = { which = fc_command_limit value = trigger:command_limit }
 		every_owned_fleet = {
-			limit = {
-				has_fleet_flag = fc_reinforce_active
-			}
-			# 检查舰队规模，不足则补船
-			# 注：fleet_size 检测与 create_ship 补船需在游戏内校准
+			limit = { fc_has_fleet_group = yes fc_military_fleet = yes }
 			if = {
+				limit = { NOT = { has_fleet_flag = fc_manifest_ready } }
+				fc_enable_reinforce = yes
+			}
+			else_if = {
 				limit = {
-					fleet_size < 5  # 占位阈值，实际用变量比较
+					fc_can_receive_orders = yes
+					is_fleet_idle = yes
+					NOT = { has_fleet_flag = fc_reinforced_recently }
+					exists = solar_system.starbase
+					solar_system.starbase = {
+						is_owned_by = root
+						exists = controller
+						controller = { is_same_value = root }
+						has_starbase_module = shipyard
+					}
 				}
-				# 在最近的友方星堡补充舰船
 				fc_reinforce_fleet = yes
 			}
-		}
-	}
-}
-
-# 年度清理：重置增援基准
-fc_reinforce.2 = {
-	type = country_event
-	hide_window = yes
-	is_triggered_only = yes
-
-	immediate = {
-		every_owned_fleet = {
-			limit = {
-				has_fleet_flag = fc_reinforce_base_set
-			}
-			# 重新记录基准规模
-			clear_fleet_flag = fc_reinforce_base_set
-			set_fleet_flag = fc_reinforce_base_set
 		}
 	}
 }
