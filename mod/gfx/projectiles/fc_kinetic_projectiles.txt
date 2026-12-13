@@ -1,0 +1,86 @@
+# fc_kinetic_projectiles.txt - 动能武器视觉特效
+# 极速弹丸，曳光弹道，命中火花
+# 用于：质量穿甲弹、轨道炮、速射炮
+
+projectile_gfx = {
+	# ==================== 质量穿甲弹（黄色曳光） ====================
+	name = "fc_kinetic_mass_driver"
+	missile = {
+		# 极快
+		speed = 60
+		# 弹丸贴图
+		sprite = "GFX_fc_kinetic_mass_shell"
+		# 曳光弹道
+		trail = "GFX_fc_kinetic_mass_trail"
+		# 命中火花
+		hit = "GFX_fc_kinetic_mass_hit_hull"
+		shield_hit = "GFX_fc_kinetic_mass_hit_shield"
+		miss = "GFX_fc_kinetic_mass_miss"
+		# 弹丸大小
+		width = 0.1
+		# 曳光颜色
+		color = { r = 1.0 g = 0.9 b = 0.3 }
+		# 火花强度
+		spark_intensity = 1.5
+		hit_duration = 3
+		# 弹壳抛出效果
+		eject_shell = "GFX_fc_kinetic_shell_eject"
+	}
+}
+
+projectile_gfx = {
+	# ==================== 轨道炮（蓝色高能弹） ====================
+	name = "fc_kinetic_railgun"
+	missile = {
+		speed = 80
+		sprite = "GFX_fc_kinetic_rail_slug"
+		trail = "GFX_fc_kinetic_rail_trail"
+		hit = "GFX_fc_kinetic_rail_hit_hull"
+		shield_hit = "GFX_fc_kinetic_rail_hit_shield"
+		miss = "GFX_fc_kinetic_rail_miss"
+		width = 0.2
+		color = { r = 0.3 g = 0.7 b = 1.0 }
+		spark_intensity = 2.0
+		hit_duration = 5
+		# 电磁加速残影
+		afterimage = "GFX_fc_kinetic_rail_afterimage"
+	}
+}
+
+projectile_gfx = {
+	# ==================== 速射炮（红色弹幕） ====================
+	name = "fc_kinetic_autocannon"
+	missile = {
+		speed = 45
+		sprite = "GFX_fc_kinetic_auto_shell"
+		trail = "GFX_fc_kinetic_auto_trail"
+		hit = "GFX_fc_kinetic_auto_hit_hull"
+		shield_hit = "GFX_fc_kinetic_auto_hit_shield"
+		miss = "GFX_fc_kinetic_auto_miss"
+		width = 0.08
+		color = { r = 1.0 g = 0.4 b = 0.1 }
+		spark_intensity = 1.0
+		hit_duration = 2
+		eject_shell = "GFX_fc_kinetic_shell_eject_small"
+		# 速射弹幕：散布角度
+		spread_angle = 2.5
+	}
+}
+
+projectile_gfx = {
+	# ==================== 载机机炮（白色速射） ====================
+	name = "fc_kinetic_strike_craft"
+	missile = {
+		speed = 40
+		sprite = "GFX_fc_kinetic_craft_shell"
+		trail = "GFX_fc_kinetic_craft_trail"
+		hit = "GFX_fc_kinetic_craft_hit_hull"
+		shield_hit = "GFX_fc_kinetic_craft_hit_shield"
+		miss = "GFX_fc_kinetic_craft_miss"
+		width = 0.06
+		color = { r = 1.0 g = 1.0 b = 0.9 }
+		spark_intensity = 0.8
+		hit_duration = 1
+		spread_angle = 3.0
+	}
+}

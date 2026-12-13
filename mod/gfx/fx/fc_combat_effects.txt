@@ -1,0 +1,239 @@
+# fc_combat_effects.txt - 共享战斗视觉特效
+# 爆炸、护盾冲击、命中火花等通用效果
+
+# ==================== 爆炸效果 ====================
+
+# 小型爆炸（护卫/驱逐舰）
+effect = {
+	name = "fc_explosion_small"
+	particle_effect = {
+		name = "fc_explosion_small_particles"
+		sprite = "GFX_fc_explosion_small"
+		duration = 0.5
+		scale = 1.0
+		color = { r = 1.0 g = 0.8 b = 0.2 }
+		# 爆炸碎片
+		debris = "GFX_fc_debris_small"
+		debris_count = 5
+	}
+}
+
+# 中型爆炸（巡洋舰）
+effect = {
+	name = "fc_explosion_medium"
+	particle_effect = {
+		name = "fc_explosion_medium_particles"
+		sprite = "GFX_fc_explosion_medium"
+		duration = 0.8
+		scale = 1.5
+		color = { r = 1.0 g = 0.6 b = 0.1 }
+		debris = "GFX_fc_debris_medium"
+		debris_count = 10
+	}
+}
+
+# 大型爆炸（战列舰/泰坦）
+effect = {
+	name = "fc_explosion_large"
+	particle_effect = {
+		name = "fc_explosion_large_particles"
+		sprite = "GFX_fc_explosion_large"
+		duration = 1.2
+		scale = 2.5
+		color = { r = 1.0 g = 0.4 b = 0.05 }
+		debris = "GFX_fc_debris_large"
+		debris_count = 20
+		# 大型爆炸闪光
+		flash = "GFX_fc_explosion_flash"
+		flash_duration = 0.3
+	}
+}
+
+# ==================== 护盾效果 ====================
+
+# 护盾受击波纹
+effect = {
+	name = "fc_shield_hit_ripple"
+	particle_effect = {
+		name = "fc_shield_ripple_particles"
+		sprite = "GFX_fc_shield_ripple"
+		duration = 0.4
+		scale = 1.0
+		color = { r = 0.2 g = 0.5 b = 1.0 }
+		# 波纹扩散
+		ripple_speed = 8.0
+	}
+}
+
+# 护盾过载闪烁
+effect = {
+	name = "fc_shield_overload_flash"
+	particle_effect = {
+		name = "fc_shield_overload_particles"
+		sprite = "GFX_fc_shield_overload"
+		duration = 0.6
+		scale = 1.2
+		color = { r = 0.8 g = 0.3 b = 1.0 }
+		flash_intensity = 2.0
+	}
+}
+
+# ==================== 命中效果 ====================
+
+# 装甲命中火花
+effect = {
+	name = "fc_armor_hit_sparks"
+	particle_effect = {
+		name = "fc_armor_spark_particles"
+		sprite = "GFX_fc_spark"
+		duration = 0.3
+		scale = 0.5
+		color = { r = 1.0 g = 0.9 b = 0.3 }
+		spark_count = 8
+		spark_speed = 12.0
+	}
+}
+
+# 船体命中穿孔
+effect = {
+	name = "fc_hull_hit_breach"
+	particle_effect = {
+		name = "fc_hull_breach_particles"
+		sprite = "GFX_fc_breach"
+		duration = 0.4
+		scale = 0.8
+		color = { r = 1.0 g = 0.5 b = 0.1 }
+		# 舱内起火
+		fire = "GFX_fc_internal_fire"
+		fire_duration = 1.5
+	}
+}
+
+# ==================== 条令专属特效 ====================
+
+# 蜂群条令：高速弹幕烟迹
+effect = {
+	name = "fc_swarm_trail_effect"
+	particle_effect = {
+		name = "fc_swarm_trail_particles"
+		sprite = "GFX_fc_swarm_trail"
+		duration = 0.2
+		scale = 0.3
+		color = { r = 1.0 g = 0.5 b = 0.1 }
+		# 多发弹幕拖尾
+		trail_count = 6
+		spread_angle = 15.0
+	}
+}
+
+# 堡垒条令：重型装甲辉光
+effect = {
+	name = "fc_bastion_armor_glow"
+	particle_effect = {
+		name = "fc_bastion_glow_particles"
+		sprite = "GFX_fc_armor_glow"
+		duration = 2.0
+		scale = 1.5
+		color = { r = 0.2 g = 0.4 b = 1.0 }
+		# 持续辉光
+		pulse_rate = 0.5
+	}
+}
+
+# 狙击条令：充能光束残影
+effect = {
+	name = "fc_artillery_beam_afterimage"
+	particle_effect = {
+		name = "fc_artillery_afterimage_particles"
+		sprite = "GFX_fc_beam_afterimage"
+		duration = 0.6
+		scale = 1.0
+		color = { r = 1.0 g = 0.2 b = 0.1 }
+		# 光束衰减
+		decay_rate = 0.8
+	}
+}
+
+# 游骑条令：高速运动模糊
+effect = {
+	name = "fc_raider_motion_blur"
+	particle_effect = {
+		name = "fc_raider_blur_particles"
+		sprite = "GFX_fc_motion_blur"
+		duration = 0.3
+		scale = 0.8
+		color = { r = 0.3 g = 1.0 b = 0.8 }
+		# 运动拖影
+		blur_length = 3.0
+	}
+}
+
+# 载机条令：起飞/回收气流
+effect = {
+	name = "fc_carrier_launch_blast"
+	particle_effect = {
+		name = "fc_carrier_launch_particles"
+		sprite = "GFX_fc_launch_blast"
+		duration = 0.5
+		scale = 1.2
+		color = { r = 0.9 g = 0.9 b = 1.0 }
+		# 弹射气流
+		blast_direction = "forward"
+	}
+}
+
+# ==================== 战斗角色特效 ====================
+
+# 前锋：护盾强化光环
+effect = {
+	name = "fc_vanguard_shield_aura"
+	particle_effect = {
+		name = "fc_vanguard_aura_particles"
+		sprite = "GFX_fc_shield_aura"
+		duration = -1
+		scale = 1.0
+		color = { r = 0.3 g = 0.6 b = 1.0 }
+		# 持续光环
+		aura_radius = 3.0
+	}
+}
+
+# 主力：火力全开枪口焰
+effect = {
+	name = "fc_main_muzzle_flash"
+	particle_effect = {
+		name = "fc_main_muzzle_particles"
+		sprite = "GFX_fc_muzzle_flash"
+		duration = 0.15
+		scale = 1.3
+		color = { r = 1.0 g = 0.8 b = 0.3 }
+	}
+}
+
+# 支援：远程锁定线
+effect = {
+	name = "fc_support_targeting_line"
+	particle_effect = {
+		name = "fc_support_targeting_particles"
+		sprite = "GFX_fc_targeting_line"
+		duration = 0.8
+		scale = 1.0
+		color = { r = 0.2 g = 1.0 b = 0.8 }
+		# 瞄准线
+		line_width = 0.05
+	}
+}
+
+# 游击：高速脱离尾迹
+effect = {
+	name = "fc_flanker_disengage_trail"
+	particle_effect = {
+		name = "fc_flanker_trail_particles"
+		sprite = "GFX_fc_disengage_trail"
+		duration = 0.4
+		scale = 0.6
+		color = { r = 1.0 g = 0.3 b = 0.5 }
+		# 脱离烟迹
+		trail_length = 4.0
+	}
+}

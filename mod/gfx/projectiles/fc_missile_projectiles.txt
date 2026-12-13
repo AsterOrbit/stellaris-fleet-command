@@ -1,0 +1,74 @@
+# fc_missile_projectiles.txt - 导弹武器视觉特效
+# 有拖尾、可拦截、命中爆炸
+# 用于：蜂群鱼雷、重型导弹、追踪导弹
+
+projectile_gfx = {
+	# ==================== 蜂群鱼雷（橙色小型） ====================
+	name = "fc_missile_swarm"
+	missile = {
+		# 导弹速度（中等）
+		speed = 12
+		# 导弹模型
+		sprite = "GFX_fc_missile_swarm_body"
+		# 推进器拖尾
+		trail = "GFX_fc_missile_swarm_trail"
+		# 命中爆炸
+		hit = "GFX_fc_missile_swarm_explosion"
+		# 护盾命中
+		shield_hit = "GFX_fc_missile_swarm_shield_hit"
+		# 被拦截
+		destroyed = "GFX_fc_missile_swarm_destroyed"
+		# 未命中
+		miss = "GFX_fc_missile_swarm_miss"
+		# 可被点防拦截
+		interceptable = yes
+		# 爆炸半径
+		explosion_radius = 1.5
+		# 拖尾长度
+		trail_length = 2.0
+		# 拖尾颜色
+		color = { r = 1.0 g = 0.6 b = 0.1 }
+	}
+}
+
+projectile_gfx = {
+	# ==================== 重型导弹（红色大型） ====================
+	name = "fc_missile_heavy"
+	missile = {
+		speed = 8
+		sprite = "GFX_fc_missile_heavy_body"
+		trail = "GFX_fc_missile_heavy_trail"
+		hit = "GFX_fc_missile_heavy_explosion"
+		shield_hit = "GFX_fc_missile_heavy_shield_hit"
+		destroyed = "GFX_fc_missile_heavy_destroyed"
+		miss = "GFX_fc_missile_heavy_miss"
+		interceptable = yes
+		explosion_radius = 3.0
+		trail_length = 3.0
+		color = { r = 1.0 g = 0.2 b = 0.1 }
+		# 重型导弹爆炸更大
+		explosion_scale = 1.5
+	}
+}
+
+projectile_gfx = {
+	# ==================== 追踪导弹（蓝色精确） ====================
+	name = "fc_missile_homing"
+	missile = {
+		speed = 15
+		sprite = "GFX_fc_missile_homing_body"
+		trail = "GFX_fc_missile_homing_trail"
+		hit = "GFX_fc_missile_homing_explosion"
+		shield_hit = "GFX_fc_missile_homing_shield_hit"
+		destroyed = "GFX_fc_missile_homing_destroyed"
+		miss = "GFX_fc_missile_homing_miss"
+		interceptable = yes
+		explosion_radius = 2.0
+		trail_length = 2.5
+		color = { r = 0.2 g = 0.5 b = 1.0 }
+		# 追踪能力：转弯率
+		turn_rate = 15
+		# 追踪烟迹
+		homing_trail = "GFX_fc_missile_homing_guidance"
+	}
+}

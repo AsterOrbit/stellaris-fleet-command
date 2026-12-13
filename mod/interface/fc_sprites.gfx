@@ -1,0 +1,109 @@
+# fc_sprites.gfx - 舰队指挥 UI sprite 定义
+# 基础图标复用原版 GFX，自定义图标预留 DDS 槽位
+
+spriteTypes = {
+	# ==================== UI 图标 ====================
+
+	# MOD 标题图标
+	spriteType = {
+		name = "GFX_fc_title_icon"
+		texturefile = "gfx/interface/fc_title_icon.dds"
+		noOfFrames = 1
+	}
+
+	# 按钮背景（复用原版）
+	spriteType = {
+		name = "GFX_fc_button_normal"
+		texturefile = "gfx/interface/buttons/small_button_normal.dds"
+		noOfFrames = 1
+	}
+
+	spriteType = {
+		name = "GFX_fc_button_hover"
+		texturefile = "gfx/interface/buttons/small_button_hover.dds"
+		noOfFrames = 1
+	}
+
+	# Tab 按钮（复用原版 tab 样式）
+	spriteType = {
+		name = "GFX_fc_tab_active"
+		texturefile = "gfx/interface/buttons/tab_active.dds"
+		noOfFrames = 1
+	}
+
+	# ==================== 战斗特效图标 ====================
+
+	# 激光武器特效图标
+	spriteType = {
+		name = "GFX_fc_laser_icon"
+		texturefile = "gfx/interface/fc_laser_icon.dds"
+		noOfFrames = 1
+	}
+
+	# 导弹武器特效图标
+	spriteType = {
+		name = "GFX_fc_missile_icon"
+		texturefile = "gfx/interface/fc_missile_icon.dds"
+		noOfFrames = 1
+	}
+
+	# 动能武器特效图标
+	spriteType = {
+		name = "GFX_fc_kinetic_icon"
+		texturefile = "gfx/interface/fc_kinetic_icon.dds"
+		noOfFrames = 1
+	}
+
+	# 条令图标
+	spriteType = {
+		name = "GFX_fc_doctrine_swarm_icon"
+		texturefile = "gfx/interface/fc_doctrine_swarm.dds"
+		noOfFrames = 1
+	}
+
+	spriteType = {
+		name = "GFX_fc_doctrine_bastion_icon"
+		texturefile = "gfx/interface/fc_doctrine_bastion.dds"
+		noOfFrames = 1
+	}
+
+	spriteType = {
+		name = "GFX_fc_doctrine_artillery_icon"
+		texturefile = "gfx/interface/fc_doctrine_artillery.dds"
+		noOfFrames = 1
+	}
+
+	spriteType = {
+		name = "GFX_fc_doctrine_raider_icon"
+		texturefile = "gfx/interface/fc_doctrine_raider.dds"
+		noOfFrames = 1
+	}
+
+	spriteType = {
+		name = "GFX_fc_doctrine_anvil_icon"
+		texturefile = "gfx/interface/fc_doctrine_anvil.dds"
+		noOfFrames = 1
+	}
+
+	spriteType = {
+		name = "GFX_fc_doctrine_carrier_icon"
+		texturefile = "gfx/interface/fc_doctrine_carrier.dds"
+		noOfFrames = 1
+	}
+
+	# ==================== 巡逻信标标记 ====================
+
+	# 巡逻信标星系标记（星图上显示）
+	spriteType = {
+		name = "GFX_fc_patrol_beacon_icon"
+		texturefile = "gfx/interface/fc_patrol_beacon.dds"
+		noOfFrames = 4
+	}
+
+	# 调动终点标记
+	spriteType = {
+		name = "GFX_fc_deploy_target_icon"
+		texturefile = "gfx/interface/fc_deploy_target.dds"
+		noOfFrames = 1
+	}
+}

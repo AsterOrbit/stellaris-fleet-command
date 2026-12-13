@@ -1,0 +1,83 @@
+# fc_laser_projectiles.txt - 激光武器视觉特效
+# 高速光束，亮度高，命中闪光
+# 用于：相位撕裂炮、标准激光、聚焦激光
+
+projectile_gfx = {
+	# ==================== 标准激光（蓝色光束） ====================
+	name = "fc_laser_blue"
+	missile = {
+		# 光束速度（极快）
+		speed = 40
+		# 光束贴图
+		sprite = "GFX_fc_laser_blue_beam"
+		# 拖尾
+		trail = "GFX_fc_laser_blue_trail"
+		# 舰体命中效果
+		hit = "GFX_fc_laser_blue_hit_hull"
+		# 护盾命中效果
+		shield_hit = "GFX_fc_laser_blue_hit_shield"
+		# 未命中效果
+		miss = "GFX_fc_laser_blue_miss"
+		# 光束宽度
+		width = 0.3
+		# 光束颜色（RGB）
+		color = { r = 0.2 g = 0.5 b = 1.0 }
+		# 发光强度
+		intensity = 1.5
+		# 命中闪光持续帧
+		hit_duration = 4
+	}
+}
+
+projectile_gfx = {
+	# ==================== 相位撕裂炮（紫色脉冲） ====================
+	name = "fc_laser_phase"
+	missile = {
+		speed = 35
+		sprite = "GFX_fc_laser_phase_beam"
+		trail = "GFX_fc_laser_phase_trail"
+		hit = "GFX_fc_laser_phase_hit_hull"
+		shield_hit = "GFX_fc_laser_phase_hit_shield"
+		miss = "GFX_fc_laser_phase_miss"
+		width = 0.5
+		color = { r = 0.8 g = 0.2 b = 1.0 }
+		intensity = 2.0
+		# 相位特效：穿透护盾时的视觉提示
+		pierce_shield_effect = "GFX_fc_phase_pierce"
+		hit_duration = 6
+	}
+}
+
+projectile_gfx = {
+	# ==================== 聚焦激光（红色高能） ====================
+	name = "fc_laser_focused"
+	missile = {
+		speed = 50
+		sprite = "GFX_fc_laser_focused_beam"
+		trail = "GFX_fc_laser_focused_trail"
+		hit = "GFX_fc_laser_focused_hit_hull"
+		shield_hit = "GFX_fc_laser_focused_hit_shield"
+		miss = "GFX_fc_laser_focused_miss"
+		width = 0.15
+		color = { r = 1.0 g = 0.15 b = 0.1 }
+		intensity = 2.5
+		hit_duration = 3
+	}
+}
+
+projectile_gfx = {
+	# ==================== 载机激光（绿色速射） ====================
+	name = "fc_laser_strike_craft"
+	missile = {
+		speed = 30
+		sprite = "GFX_fc_laser_green_beam"
+		trail = "GFX_fc_laser_green_trail"
+		hit = "GFX_fc_laser_green_hit_hull"
+		shield_hit = "GFX_fc_laser_green_hit_shield"
+		miss = "GFX_fc_laser_green_miss"
+		width = 0.2
+		color = { r = 0.2 g = 1.0 b = 0.3 }
+		intensity = 1.2
+		hit_duration = 2
+	}
+}

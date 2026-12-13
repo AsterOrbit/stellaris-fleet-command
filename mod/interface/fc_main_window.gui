@@ -1,0 +1,659 @@
+# fc_main_window.gui - 舰队指挥主面板
+# 入口：顶栏按钮打开，5 个 Tab 切换功能区
+# 全部引用原版 sprite，无需自定义美术资源
+
+guiTypes = {
+	# ==================== 主窗口容器 ====================
+	containerWindowType = {
+		name = "fc_main_window"
+		position = { x = 200 y = 150 }
+		size = { width = 720 height = 520 }
+		visible = no
+		orientation = "upper_left"
+
+		# 背景
+		background = {
+			spriteType = "GFX_standard_frame_2"
+			position = { x = 0 y = 0 }
+			size = { width = 720 height = 520 }
+		}
+
+		# 标题栏
+		containerWindowType = {
+			name = "fc_title_bar"
+			position = { x = 0 y = 0 }
+			size = { width = 720 height = 40 }
+
+			background = {
+				spriteType = "GFX_title_bar"
+				position = { x = 0 y = 0 }
+				size = { width = 720 height = 40 }
+			}
+
+			# 标题文字
+			buttonType = {
+				name = "fc_title_text"
+				position = { x = 20 y = 10 }
+				quadTextureSprite = "GFX_text_title"
+				buttonFont = "cg_16b"
+				text = "fc_ui_title"
+				horizontalAlignment = "left"
+			}
+
+			# 关闭按钮
+			buttonType = {
+				name = "fc_close_button"
+				position = { x = 680 y = 8 }
+				quadTextureSprite = "GFX_close_button"
+				clicksound = "click_close"
+				tooltip = "fc_ui_close_tooltip"
+			}
+		}
+
+		# ==================== Tab 栏 ====================
+		containerWindowType = {
+			name = "fc_tab_bar"
+			position = { x = 10 y = 45 }
+			size = { width = 700 height = 35 }
+
+			# Tab 1: 编组
+			buttonType = {
+				name = "fc_tab_group"
+				position = { x = 0 y = 0 }
+				quadTextureSprite = "GFX_tab_normal"
+				buttonFont = "cg_14b"
+				text = "fc_ui_tab_group"
+			}
+
+			# Tab 2: 巡逻
+			buttonType = {
+				name = "fc_tab_patrol"
+				position = { x = 140 y = 0 }
+				quadTextureSprite = "GFX_tab_normal"
+				buttonFont = "cg_14b"
+				text = "fc_ui_tab_patrol"
+			}
+
+			# Tab 3: 调动
+			buttonType = {
+				name = "fc_tab_deploy"
+				position = { x = 280 y = 0 }
+				quadTextureSprite = "GFX_tab_normal"
+				buttonFont = "cg_14b"
+				text = "fc_ui_tab_deploy"
+			}
+
+			# Tab 4: 条令
+			buttonType = {
+				name = "fc_tab_doctrine"
+				position = { x = 420 y = 0 }
+				quadTextureSprite = "GFX_tab_normal"
+				buttonFont = "cg_14b"
+				text = "fc_ui_tab_doctrine"
+			}
+
+			# Tab 5: 增援
+			buttonType = {
+				name = "fc_tab_reinforce"
+				position = { x = 560 y = 0 }
+				quadTextureSprite = "GFX_tab_normal"
+				buttonFont = "cg_14b"
+				text = "fc_ui_tab_reinforce"
+			}
+		}
+
+		# ==================== Tab 内容区 ====================
+		containerWindowType = {
+			name = "fc_content_area"
+			position = { x = 15 y = 85 }
+			size = { width = 690 height = 420 }
+
+			# ---- Tab 1: 舰队编组 ----
+			containerWindowType = {
+				name = "fc_tab_group_content"
+				position = { x = 0 y = 0 }
+				size = { width = 690 height = 420 }
+				visible = yes
+
+				# Alpha 群
+				containerWindowType = {
+					name = "fc_group_alpha_panel"
+					position = { x = 0 y = 0 }
+					size = { width = 690 height = 120 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 690 height = 120 }
+					}
+
+					buttonType = {
+						name = "fc_group_alpha_label"
+						position = { x = 15 y = 10 }
+						quadTextureSprite = "GFX_text_title"
+						buttonFont = "cg_16b"
+						text = "fc_ui_group_alpha"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_group_alpha_count"
+						position = { x = 15 y = 35 }
+						buttonFont = "cg_14"
+						text = "fc_ui_group_alpha_count"
+						horizontalAlignment = "left"
+					}
+
+					# 分配按钮
+					buttonType = {
+						name = "fc_btn_assign_alpha"
+						position = { x = 400 y = 75 }
+						quadTextureSprite = "GFX_small_button"
+						buttonFont = "cg_12b"
+						text = "fc_ui_btn_assign"
+					}
+				}
+
+				# Beta 群
+				containerWindowType = {
+					name = "fc_group_beta_panel"
+					position = { x = 0 y = 130 }
+					size = { width = 690 height = 120 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 690 height = 120 }
+					}
+
+					buttonType = {
+						name = "fc_group_beta_label"
+						position = { x = 15 y = 10 }
+						quadTextureSprite = "GFX_text_title"
+						buttonFont = "cg_16b"
+						text = "fc_ui_group_beta"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_group_beta_count"
+						position = { x = 15 y = 35 }
+						buttonFont = "cg_14"
+						text = "fc_ui_group_beta_count"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_btn_assign_beta"
+						position = { x = 400 y = 75 }
+						quadTextureSprite = "GFX_small_button"
+						buttonFont = "cg_12b"
+						text = "fc_ui_btn_assign"
+					}
+				}
+
+				# Gamma 群
+				containerWindowType = {
+					name = "fc_group_gamma_panel"
+					position = { x = 0 y = 260 }
+					size = { width = 690 height = 120 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 690 height = 120 }
+					}
+
+					buttonType = {
+						name = "fc_group_gamma_label"
+						position = { x = 15 y = 10 }
+						quadTextureSprite = "GFX_text_title"
+						buttonFont = "cg_16b"
+						text = "fc_ui_group_gamma"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_group_gamma_count"
+						position = { x = 15 y = 35 }
+						buttonFont = "cg_14"
+						text = "fc_ui_group_gamma_count"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_btn_assign_gamma"
+						position = { x = 400 y = 75 }
+						quadTextureSprite = "GFX_small_button"
+						buttonFont = "cg_12b"
+						text = "fc_ui_btn_assign"
+					}
+				}
+			}
+
+			# ---- Tab 2: 巡逻路线 ----
+			containerWindowType = {
+				name = "fc_tab_patrol_content"
+				position = { x = 0 y = 0 }
+				size = { width = 690 height = 420 }
+				visible = no
+
+				# 信标列表标题
+				buttonType = {
+					name = "fc_patrol_header"
+					position = { x = 15 y = 10 }
+					quadTextureSprite = "GFX_text_title"
+					buttonFont = "cg_16b"
+					text = "fc_ui_patrol_header"
+					horizontalAlignment = "left"
+				}
+
+				# 信标列表（3 个槽位）
+				containerWindowType = {
+					name = "fc_patrol_beacon_1"
+					position = { x = 15 y = 45 }
+					size = { width = 660 height = 45 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 45 }
+					}
+
+					buttonType = {
+						name = "fc_beacon_1_label"
+						position = { x = 15 y = 12 }
+						buttonFont = "cg_14"
+						text = "fc_ui_beacon_1"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_btn_remove_beacon_1"
+						position = { x = 580 y = 10 }
+						quadTextureSprite = "GFX_small_button"
+						buttonFont = "cg_12b"
+						text = "fc_ui_btn_remove"
+					}
+				}
+
+				containerWindowType = {
+					name = "fc_patrol_beacon_2"
+					position = { x = 15 y = 100 }
+					size = { width = 660 height = 45 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 45 }
+					}
+
+					buttonType = {
+						name = "fc_beacon_2_label"
+						position = { x = 15 y = 12 }
+						buttonFont = "cg_14"
+						text = "fc_ui_beacon_2"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_btn_remove_beacon_2"
+						position = { x = 580 y = 10 }
+						quadTextureSprite = "GFX_small_button"
+						buttonFont = "cg_12b"
+						text = "fc_ui_btn_remove"
+					}
+				}
+
+				containerWindowType = {
+					name = "fc_patrol_beacon_3"
+					position = { x = 15 y = 155 }
+					size = { width = 660 height = 45 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 45 }
+					}
+
+					buttonType = {
+						name = "fc_beacon_3_label"
+						position = { x = 15 y = 12 }
+						buttonFont = "cg_14"
+						text = "fc_ui_beacon_3"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_btn_remove_beacon_3"
+						position = { x = 580 y = 10 }
+						quadTextureSprite = "GFX_small_button"
+						buttonFont = "cg_12b"
+						text = "fc_ui_btn_remove"
+					}
+				}
+
+				# 巡逻控制按钮
+				buttonType = {
+					name = "fc_btn_start_patrol"
+					position = { x = 15 y = 230 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_btn_start_patrol"
+				}
+
+				buttonType = {
+					name = "fc_btn_stop_patrol"
+					position = { x = 250 y = 230 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_btn_stop_patrol"
+				}
+			}
+
+			# ---- Tab 3: 快速调动 ----
+			containerWindowType = {
+				name = "fc_tab_deploy_content"
+				position = { x = 0 y = 0 }
+				size = { width = 690 height = 420 }
+				visible = no
+
+				buttonType = {
+					name = "fc_deploy_header"
+					position = { x = 15 y = 10 }
+					quadTextureSprite = "GFX_text_title"
+					buttonFont = "cg_16b"
+					text = "fc_ui_deploy_header"
+					horizontalAlignment = "left"
+				}
+
+				# 当前目标
+				buttonType = {
+					name = "fc_deploy_target_label"
+					position = { x = 15 y = 50 }
+					buttonFont = "cg_14"
+					text = "fc_ui_deploy_target"
+					horizontalAlignment = "left"
+				}
+
+				# 目标选择按钮
+				buttonType = {
+					name = "fc_btn_set_target"
+					position = { x = 15 y = 85 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_btn_set_target"
+				}
+
+				buttonType = {
+					name = "fc_btn_clear_target"
+					position = { x = 250 y = 85 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_btn_clear_target"
+				}
+
+				# 分隔线
+				# 调动范围选择
+				buttonType = {
+					name = "fc_deploy_scope_label"
+					position = { x = 15 y = 140 }
+					buttonFont = "cg_14b"
+					text = "fc_ui_deploy_scope"
+					horizontalAlignment = "left"
+				}
+
+				# 编组选择按钮组
+				buttonType = {
+					name = "fc_btn_deploy_all"
+					position = { x = 15 y = 175 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_btn_deploy_all"
+				}
+
+				buttonType = {
+					name = "fc_btn_deploy_alpha"
+					position = { x = 250 y = 175 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_group_alpha"
+				}
+
+				buttonType = {
+					name = "fc_btn_deploy_beta"
+					position = { x = 485 y = 175 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_group_beta"
+				}
+
+				buttonType = {
+					name = "fc_btn_deploy_gamma"
+					position = { x = 15 y = 215 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_group_gamma"
+				}
+
+				# 执行按钮（大）
+				buttonType = {
+					name = "fc_btn_execute_deploy"
+					position = { x = 15 y = 280 }
+					quadTextureSprite = "GFX_large_button"
+					buttonFont = "cg_16b"
+					text = "fc_ui_btn_execute_deploy"
+				}
+			}
+
+			# ---- Tab 4: 战斗条令 ----
+			containerWindowType = {
+				name = "fc_tab_doctrine_content"
+				position = { x = 0 y = 0 }
+				size = { width = 690 height = 420 }
+				visible = no
+
+				buttonType = {
+					name = "fc_doctrine_header"
+					position = { x = 15 y = 10 }
+					quadTextureSprite = "GFX_text_title"
+					buttonFont = "cg_16b"
+					text = "fc_ui_doctrine_header"
+					horizontalAlignment = "left"
+				}
+
+				# 当前条令状态
+				buttonType = {
+					name = "fc_doctrine_current"
+					position = { x = 15 y = 40 }
+					buttonFont = "cg_14"
+					text = "fc_ui_doctrine_current"
+					horizontalAlignment = "left"
+				}
+
+				# 条令选择网格 3×2
+				# 第一行
+				buttonType = {
+					name = "fc_btn_doctrine_swarm"
+					position = { x = 15 y = 80 }
+					quadTextureSprite = "GFX_doctrine_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_doctrine_swarm"
+					tooltip = "fc_ui_doctrine_swarm_tip"
+				}
+
+				buttonType = {
+					name = "fc_btn_doctrine_bastion"
+					position = { x = 250 y = 80 }
+					quadTextureSprite = "GFX_doctrine_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_doctrine_bastion"
+					tooltip = "fc_ui_doctrine_bastion_tip"
+				}
+
+				buttonType = {
+					name = "fc_btn_doctrine_artillery"
+					position = { x = 485 y = 80 }
+					quadTextureSprite = "GFX_doctrine_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_doctrine_artillery"
+					tooltip = "fc_ui_doctrine_artillery_tip"
+				}
+
+				# 第二行
+				buttonType = {
+					name = "fc_btn_doctrine_raider"
+					position = { x = 15 y = 140 }
+					quadTextureSprite = "GFX_doctrine_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_doctrine_raider"
+					tooltip = "fc_ui_doctrine_raider_tip"
+				}
+
+				buttonType = {
+					name = "fc_btn_doctrine_anvil"
+					position = { x = 250 y = 140 }
+					quadTextureSprite = "GFX_doctrine_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_doctrine_anvil"
+					tooltip = "fc_ui_doctrine_anvil_tip"
+				}
+
+				buttonType = {
+					name = "fc_btn_doctrine_carrier"
+					position = { x = 485 y = 140 }
+					quadTextureSprite = "GFX_doctrine_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_doctrine_carrier"
+					tooltip = "fc_ui_doctrine_carrier_tip"
+				}
+
+				# 条令详情面板
+				containerWindowType = {
+					name = "fc_doctrine_detail_panel"
+					position = { x = 15 y = 210 }
+					size = { width = 660 height = 180 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 180 }
+					}
+
+					buttonType = {
+						name = "fc_doctrine_detail_name"
+						position = { x = 15 y = 15 }
+						quadTextureSprite = "GFX_text_title"
+						buttonFont = "cg_16b"
+						text = "fc_ui_doctrine_detail_name"
+						horizontalAlignment = "left"
+					}
+
+					buttonType = {
+						name = "fc_doctrine_detail_desc"
+						position = { x = 15 y = 45 }
+						buttonFont = "cg_14"
+						text = "fc_ui_doctrine_detail_desc"
+						horizontalAlignment = "left"
+					}
+				}
+			}
+
+			# ---- Tab 5: 自动增援 ----
+			containerWindowType = {
+				name = "fc_tab_reinforce_content"
+				position = { x = 0 y = 0 }
+				size = { width = 690 height = 420 }
+				visible = no
+
+				buttonType = {
+					name = "fc_reinforce_header"
+					position = { x = 15 y = 10 }
+					quadTextureSprite = "GFX_text_title"
+					buttonFont = "cg_16b"
+					text = "fc_ui_reinforce_header"
+					horizontalAlignment = "left"
+				}
+
+				# 自动增援开关
+				buttonType = {
+					name = "fc_btn_toggle_reinforce"
+					position = { x = 15 y = 50 }
+					quadTextureSprite = "GFX_medium_button"
+					buttonFont = "cg_14b"
+					text = "fc_ui_btn_toggle_reinforce"
+				}
+
+				# 状态显示
+				buttonType = {
+					name = "fc_reinforce_status"
+					position = { x = 15 y = 100 }
+					buttonFont = "cg_14"
+					text = "fc_ui_reinforce_status"
+					horizontalAlignment = "left"
+				}
+
+				# 各编组状态列表
+				containerWindowType = {
+					name = "fc_reinforce_alpha_status"
+					position = { x = 15 y = 140 }
+					size = { width = 660 height = 45 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 45 }
+					}
+
+					buttonType = {
+						name = "fc_reinforce_alpha_label"
+						position = { x = 15 y = 12 }
+						buttonFont = "cg_14"
+						text = "fc_ui_reinforce_alpha"
+						horizontalAlignment = "left"
+					}
+				}
+
+				containerWindowType = {
+					name = "fc_reinforce_beta_status"
+					position = { x = 15 y = 195 }
+					size = { width = 660 height = 45 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 45 }
+					}
+
+					buttonType = {
+						name = "fc_reinforce_beta_label"
+						position = { x = 15 y = 12 }
+						buttonFont = "cg_14"
+						text = "fc_ui_reinforce_beta"
+						horizontalAlignment = "left"
+					}
+				}
+
+				containerWindowType = {
+					name = "fc_reinforce_gamma_status"
+					position = { x = 15 y = 250 }
+					size = { width = 660 height = 45 }
+
+					background = {
+						spriteType = "GFX_list_item_bg"
+						position = { x = 0 y = 0 }
+						size = { width = 660 height = 45 }
+					}
+
+					buttonType = {
+						name = "fc_reinforce_gamma_label"
+						position = { x = 15 y = 12 }
+						buttonFont = "cg_14"
+						text = "fc_ui_reinforce_gamma"
+						horizontalAlignment = "left"
+					}
+				}
+			}
+		}
+	}
+}
