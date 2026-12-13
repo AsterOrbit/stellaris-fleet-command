@@ -1,240 +1,298 @@
-# fc_combat_effects.txt - 共享战斗视觉特效
-# 爆炸、护盾冲击、命中火花等通用效果
-# 亮度原则参考「原版特效美化」(创意工坊 #3578650189)：降亮度、做减法、不刺眼
+# fc_combat_effects.txt - 星战风格共享战斗特效
+# 爆炸（橙色大火球）、偏导护盾（六边形蓝光）、离子电弧
+# 亮度原则：降亮度做减法，保留星战辨识度
 
-# ==================== 爆炸效果 ====================
+# ==================== 爆炸效果（星战大火球） ====================
 
-# 小型爆炸（护卫/驱逐舰）
+# 小型爆炸（战斗机/护卫）
 effect = {
-	name = "fc_explosion_small"
+	name = "fc_sw_explosion_small"
 	particle_effect = {
-		name = "fc_explosion_small_particles"
-		sprite = "GFX_fc_explosion_small"
-		duration = 0.5
+		name = "fc_sw_explosion_small_particles"
+		sprite = "GFX_fc_sw_fireball_small"
+		duration = 0.6
 		scale = 1.0
-		color = { r = 1.0 g = 0.8 b = 0.2 }
-		# 爆炸碎片
-		debris = "GFX_fc_debris_small"
-		debris_count = 5
+		# 星战特征：橙色火球
+		color = { r = 1.0 g = 0.5 b = 0.1 }
+		# 碎片
+		debris = "GFX_fc_sw_debris_small"
+		debris_count = 6
+		# 火球核心闪光（克制亮度）
+		flash = "GFX_fc_sw_explosion_flash"
+		flash_duration = 0.15
+		flash_intensity = 1.2
 	}
 }
 
 # 中型爆炸（巡洋舰）
 effect = {
-	name = "fc_explosion_medium"
+	name = "fc_sw_explosion_medium"
 	particle_effect = {
-		name = "fc_explosion_medium_particles"
-		sprite = "GFX_fc_explosion_medium"
-		duration = 0.8
-		scale = 1.5
-		color = { r = 1.0 g = 0.6 b = 0.1 }
-		debris = "GFX_fc_debris_medium"
-		debris_count = 10
+		name = "fc_sw_explosion_medium_particles"
+		sprite = "GFX_fc_sw_fireball_medium"
+		duration = 1.0
+		scale = 1.6
+		color = { r = 1.0 g = 0.45 b = 0.08 }
+		debris = "GFX_fc_sw_debris_medium"
+		debris_count = 12
+		flash = "GFX_fc_sw_explosion_flash"
+		flash_duration = 0.2
+		flash_intensity = 1.5
+		# 冲击波环
+		shockwave = "GFX_fc_sw_shockwave_ring"
 	}
 }
 
-# 大型爆炸（战列舰/泰坦）
+# 大型爆炸（战列舰/歼星舰级）
 effect = {
-	name = "fc_explosion_large"
+	name = "fc_sw_explosion_large"
 	particle_effect = {
-		name = "fc_explosion_large_particles"
-		sprite = "GFX_fc_explosion_large"
-		duration = 1.2
-		scale = 2.5
+		name = "fc_sw_explosion_large_particles"
+		sprite = "GFX_fc_sw_fireball_large"
+		duration = 1.5
+		scale = 2.8
 		color = { r = 1.0 g = 0.4 b = 0.05 }
-		debris = "GFX_fc_debris_large"
-		debris_count = 20
-		# 大型爆炸闪光
-		flash = "GFX_fc_explosion_flash"
-		flash_duration = 0.3
-	}
-}
-
-# ==================== 护盾效果 ====================
-
-# 护盾受击波纹
-effect = {
-	name = "fc_shield_hit_ripple"
-	particle_effect = {
-		name = "fc_shield_ripple_particles"
-		sprite = "GFX_fc_shield_ripple"
-		duration = 0.4
-		scale = 1.0
-		color = { r = 0.2 g = 0.5 b = 1.0 }
-		# 波纹扩散
-		ripple_speed = 8.0
-	}
-}
-
-# 护盾过载闪烁
-effect = {
-	name = "fc_shield_overload_flash"
-	particle_effect = {
-		name = "fc_shield_overload_particles"
-		sprite = "GFX_fc_shield_overload"
-		duration = 0.6
-		scale = 1.2
-		color = { r = 0.8 g = 0.3 b = 1.0 }
+		debris = "GFX_fc_sw_debris_large"
+		debris_count = 25
+		flash = "GFX_fc_sw_explosion_flash_large"
+		flash_duration = 0.35
 		flash_intensity = 2.0
+		shockwave = "GFX_fc_sw_shockwave_ring_large"
+		# 爆炸后持续燃烧
+		afterfire = "GFX_fc_sw_wreck_burn"
+		afterfire_duration = 3.0
+	}
+}
+
+# ==================== 偏导护盾效果（星战蓝光） ====================
+
+# 护盾受击涟漪（六边形蓝光扩散）
+effect = {
+	name = "fc_sw_shield_ripple"
+	particle_effect = {
+		name = "fc_sw_shield_ripple_particles"
+		sprite = "GFX_fc_sw_shield_hex_ripple"
+		duration = 0.5
+		scale = 1.0
+		# 偏导护盾：蓝色
+		color = { r = 0.2 g = 0.5 b = 1.0 }
+		ripple_speed = 10.0
+		# 六边形网格感
+		hex_pattern = "GFX_fc_sw_shield_hex_grid"
+	}
+}
+
+# 护盾过载闪烁（紫色电弧）
+effect = {
+	name = "fc_sw_shield_overload"
+	particle_effect = {
+		name = "fc_sw_shield_overload_particles"
+		sprite = "GFX_fc_sw_shield_overload_flash"
+		duration = 0.7
+		scale = 1.3
+		color = { r = 0.7 g = 0.3 b = 1.0 }
+		flash_intensity = 1.8
+		# 过载电弧
+		electric_arc = "GFX_fc_sw_shield_arc"
+	}
+}
+
+# ==================== 离子炮效果（蓝色闪电） ====================
+
+# 离子命中电弧
+effect = {
+	name = "fc_sw_ion_hit_arcs"
+	particle_effect = {
+		name = "fc_sw_ion_arc_particles"
+		sprite = "GFX_fc_sw_ion_lightning"
+		duration = 0.8
+		scale = 1.0
+		color = { r = 0.3 g = 0.6 b = 1.0 }
+		# 电弧分叉
+		arc_branches = 5
+		arc_spread = 25.0
+		flash_intensity = 1.5
 	}
 }
 
 # ==================== 命中效果 ====================
 
-# 装甲命中火花
+# 装甲命中火花（克制亮度）
 effect = {
-	name = "fc_armor_hit_sparks"
+	name = "fc_sw_armor_sparks"
 	particle_effect = {
-		name = "fc_armor_spark_particles"
-		sprite = "GFX_fc_spark"
-		duration = 0.3
+		name = "fc_sw_armor_spark_particles"
+		sprite = "GFX_fc_sw_spark"
+		duration = 0.35
 		scale = 0.5
-		color = { r = 1.0 g = 0.9 b = 0.3 }
-		spark_count = 8
-		spark_speed = 12.0
+		color = { r = 1.0 g = 0.85 b = 0.3 }
+		spark_count = 7
+		spark_speed = 10.0
 	}
 }
 
-# 船体命中穿孔
+# 船体穿孔 + 内部起火
 effect = {
-	name = "fc_hull_hit_breach"
+	name = "fc_sw_hull_breach"
 	particle_effect = {
-		name = "fc_hull_breach_particles"
-		sprite = "GFX_fc_breach"
-		duration = 0.4
+		name = "fc_sw_hull_breach_particles"
+		sprite = "GFX_fc_sw_breach"
+		duration = 0.5
 		scale = 0.8
 		color = { r = 1.0 g = 0.5 b = 0.1 }
-		# 舱内起火
-		fire = "GFX_fc_internal_fire"
-		fire_duration = 1.5
+		# 舱内起火（星战：飞船内部火光）
+		internal_fire = "GFX_fc_sw_internal_fire"
+		fire_duration = 2.0
 	}
 }
 
-# ==================== 条令专属特效 ====================
+# ==================== 引擎尾焰（星战风格） ====================
 
-# 蜂群条令：高速弹幕烟迹
+# 战斗机引擎尾焰（蓝色离子尾）
 effect = {
-	name = "fc_swarm_trail_effect"
+	name = "fc_sw_engine_trail_fighter"
 	particle_effect = {
-		name = "fc_swarm_trail_particles"
-		sprite = "GFX_fc_swarm_trail"
-		duration = 0.2
-		scale = 0.3
-		color = { r = 1.0 g = 0.5 b = 0.1 }
-		# 多发弹幕拖尾
-		trail_count = 6
-		spread_angle = 15.0
+		name = "fc_sw_engine_fighter_particles"
+		sprite = "GFX_fc_sw_engine_glow_blue"
+		duration = -1
+		scale = 0.4
+		color = { r = 0.3 g = 0.6 b = 1.0 }
+		# 尾焰长度
+		trail_length = 1.5
 	}
 }
 
-# 堡垒条令：重型装甲辉光
+# 大型舰引擎尾焰（橙蓝色）
 effect = {
-	name = "fc_bastion_armor_glow"
+	name = "fc_sw_engine_trail_capital"
 	particle_effect = {
-		name = "fc_bastion_glow_particles"
-		sprite = "GFX_fc_armor_glow"
-		duration = 2.0
-		scale = 1.5
-		color = { r = 0.2 g = 0.4 b = 1.0 }
-		# 持续辉光
-		pulse_rate = 0.5
+		name = "fc_sw_engine_capital_particles"
+		sprite = "GFX_fc_sw_engine_glow_capital"
+		duration = -1
+		scale = 1.2
+		color = { r = 0.4 g = 0.6 b = 1.0 }
+		trail_length = 4.0
 	}
 }
 
-# 狙击条令：充能光束残影
-effect = {
-	name = "fc_artillery_beam_afterimage"
-	particle_effect = {
-		name = "fc_artillery_afterimage_particles"
-		sprite = "GFX_fc_beam_afterimage"
-		duration = 0.6
-		scale = 1.0
-		color = { r = 1.0 g = 0.2 b = 0.1 }
-		# 光束衰减
-		decay_rate = 0.8
-	}
-}
+# ==================== 条令专属特效（星战化） ====================
 
-# 游骑条令：高速运动模糊
+# 蜂群：战斗机群弹幕（X翼/蜂群式突击）
 effect = {
-	name = "fc_raider_motion_blur"
+	name = "fc_sw_fighter_barrage"
 	particle_effect = {
-		name = "fc_raider_blur_particles"
-		sprite = "GFX_fc_motion_blur"
+		name = "fc_sw_fighter_barrage_particles"
+		sprite = "GFX_fc_sw_fighter_swarm"
 		duration = 0.3
-		scale = 0.8
-		color = { r = 0.3 g = 1.0 b = 0.8 }
-		# 运动拖影
-		blur_length = 3.0
+		scale = 0.4
+		color = { r = 0.2 g = 1.0 b = 0.3 }
+		trail_count = 8
+		spread_angle = 20.0
 	}
 }
 
-# 载机条令：起飞/回收气流
+# 堡垒：歼星舰装甲辉光
 effect = {
-	name = "fc_carrier_launch_blast"
+	name = "fc_sw_capital_armor_glow"
 	particle_effect = {
-		name = "fc_carrier_launch_particles"
-		sprite = "GFX_fc_launch_blast"
+		name = "fc_sw_capital_glow_particles"
+		sprite = "GFX_fc_sw_armor_glow"
+		duration = -1
+		scale = 1.5
+		color = { r = 0.3 g = 0.5 b = 1.0 }
+		pulse_rate = 0.6
+	}
+}
+
+# 狙击：涡轮激光聚焦
+effect = {
+	name = "fc_sw_turbolaser_focus"
+	particle_effect = {
+		name = "fc_sw_turbolaser_focus_particles"
+		sprite = "GFX_fc_sw_turbolaser_charge"
+		duration = 0.8
+		scale = 1.2
+		color = { r = 0.15 g = 1.0 b = 0.25 }
+		# 充能收缩
+		charge_shrink = "GFX_fc_sw_turbolaser_converge"
+	}
+}
+
+# 游骑：高速掠过尾迹（千年隼式）
+effect = {
+	name = "fc_sw_raider_strafe"
+	particle_effect = {
+		name = "fc_sw_raider_strafe_particles"
+		sprite = "GFX_fc_sw_strafe_trail"
+		duration = 0.35
+		scale = 0.6
+		color = { r = 1.0 g = 0.6 b = 0.2 }
+		trail_length = 3.5
+	}
+}
+
+# 载机：弹射甲板气流
+effect = {
+	name = "fc_sw_carrier_launch"
+	particle_effect = {
+		name = "fc_sw_carrier_launch_particles"
+		sprite = "GFX_fc_sw_launch_blast"
 		duration = 0.5
 		scale = 1.2
 		color = { r = 0.9 g = 0.9 b = 1.0 }
-		# 弹射气流
 		blast_direction = "forward"
 	}
 }
 
-# ==================== 战斗角色特效 ====================
+# ==================== 战斗角色特效（星战化） ====================
 
-# 前锋：护盾强化光环
+# 前锋：偏导护盾光环（蓝球）
 effect = {
-	name = "fc_vanguard_shield_aura"
+	name = "fc_sw_vanguard_shield_aura"
 	particle_effect = {
-		name = "fc_vanguard_aura_particles"
-		sprite = "GFX_fc_shield_aura"
+		name = "fc_sw_vanguard_aura_particles"
+		sprite = "GFX_fc_sw_shield_aura"
 		duration = -1
 		scale = 1.0
-		color = { r = 0.3 g = 0.6 b = 1.0 }
-		# 持续光环
-		aura_radius = 3.0
+		color = { r = 0.25 g = 0.55 b = 1.0 }
+		aura_radius = 3.5
 	}
 }
 
-# 主力：火力全开枪口焰
+# 主力：涡轮激光枪口焰
 effect = {
-	name = "fc_main_muzzle_flash"
+	name = "fc_sw_main_muzzle_flash"
 	particle_effect = {
-		name = "fc_main_muzzle_particles"
-		sprite = "GFX_fc_muzzle_flash"
-		duration = 0.15
+		name = "fc_sw_main_muzzle_particles"
+		sprite = "GFX_fc_sw_turbolaser_muzzle"
+		duration = 0.18
 		scale = 1.3
-		color = { r = 1.0 g = 0.8 b = 0.3 }
+		color = { r = 0.15 g = 1.0 b = 0.25 }
 	}
 }
 
-# 支援：远程锁定线
+# 支援：死星式瞄准锁定线
 effect = {
-	name = "fc_support_targeting_line"
+	name = "fc_sw_support_targeting"
 	particle_effect = {
-		name = "fc_support_targeting_particles"
-		sprite = "GFX_fc_targeting_line"
-		duration = 0.8
+		name = "fc_sw_support_targeting_particles"
+		sprite = "GFX_fc_sw_targeting_laser"
+		duration = 1.0
 		scale = 1.0
-		color = { r = 0.2 g = 1.0 b = 0.8 }
-		# 瞄准线
-		line_width = 0.05
+		color = { r = 1.0 g = 0.15 b = 0.1 }
+		line_width = 0.06
 	}
 }
 
-# 游击：高速脱离尾迹
+# 游击：掠过脱离尾迹
 effect = {
-	name = "fc_flanker_disengage_trail"
+	name = "fc_sw_flanker_disengage"
 	particle_effect = {
-		name = "fc_flanker_trail_particles"
-		sprite = "GFX_fc_disengage_trail"
+		name = "fc_sw_flanker_trail_particles"
+		sprite = "GFX_fc_sw_disengage_trail"
 		duration = 0.4
 		scale = 0.6
-		color = { r = 1.0 g = 0.3 b = 0.5 }
-		# 脱离烟迹
-		trail_length = 4.0
+		color = { r = 1.0 g = 0.5 b = 0.2 }
+		trail_length = 4.5
 	}
 }

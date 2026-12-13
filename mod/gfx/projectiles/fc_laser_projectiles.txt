@@ -1,84 +1,122 @@
-# fc_laser_projectiles.txt - 激光武器视觉特效
-# 高速光束，亮度高，命中闪光
-# 亮度参考「原版特效美化」(创意工坊 #3578650189)：降低发射/命中亮度，长时间战斗不刺眼
-# 用于：相位撕裂炮、标准激光、聚焦激光
+# fc_laser_projectiles.txt - 星战风格激光特效
+# 视觉参考：星球大战太空战（X翼/TIE 激光点、涡轮激光粗光束）
+# 亮度原则：降亮度做减法，但保留星战辨识度
 
 projectile_gfx = {
-	# ==================== 标准激光（蓝色光束） ====================
-	name = "fc_laser_blue"
+	# ==================== 战斗机激光点（绿色） ====================
+	# X翼风格：短促光点弹，高速连射
+	name = "fc_sw_laser_green"
 	missile = {
-		# 光束速度（极快）
-		speed = 40
-		# 光束贴图
-		sprite = "GFX_fc_laser_blue_beam"
-		# 拖尾
-		trail = "GFX_fc_laser_blue_trail"
-		# 舰体命中效果
-		hit = "GFX_fc_laser_blue_hit_hull"
-		# 护盾命中效果
-		shield_hit = "GFX_fc_laser_blue_hit_shield"
-		# 未命中效果
-		miss = "GFX_fc_laser_blue_miss"
-		# 光束宽度
-		width = 0.3
-		# 光束颜色（RGB）
-		color = { r = 0.2 g = 0.5 b = 1.0 }
-		# 发光强度
-		intensity = 1.5
-		# 命中闪光持续帧
-		hit_duration = 4
+		speed = 45
+		sprite = "GFX_fc_sw_laser_bolt_green"
+		trail = "GFX_fc_sw_laser_bolt_trail"
+		hit = "GFX_fc_sw_laser_hit_green"
+		shield_hit = "GFX_fc_sw_shield_impact"
+		miss = "GFX_fc_sw_laser_miss"
+		# 激光点：短小光弹，不是持续光束
+		width = 0.12
+		color = { r = 0.1 g = 1.0 b = 0.2 }
+		intensity = 1.8
+		hit_duration = 3
+		# 星战特征：光弹辉光
+		glow_radius = 0.3
 	}
 }
 
 projectile_gfx = {
-	# ==================== 相位撕裂炮（紫色脉冲） ====================
-	name = "fc_laser_phase"
+	# ==================== 战斗机激光点（红色） ====================
+	# TIE 战机风格：红色速射光点
+	name = "fc_sw_laser_red"
+	missile = {
+		speed = 45
+		sprite = "GFX_fc_sw_laser_bolt_red"
+		trail = "GFX_fc_sw_laser_bolt_trail"
+		hit = "GFX_fc_sw_laser_hit_red"
+		shield_hit = "GFX_fc_sw_shield_impact"
+		miss = "GFX_fc_sw_laser_miss"
+		width = 0.12
+		color = { r = 1.0 g = 0.15 b = 0.1 }
+		intensity = 1.8
+		hit_duration = 3
+		glow_radius = 0.3
+	}
+}
+
+projectile_gfx = {
+	# ==================== 涡轮激光炮（绿色粗光束） ====================
+	# 歼星舰主炮：粗大绿色光束，贯穿感
+	name = "fc_sw_turbolaser_green"
 	missile = {
 		speed = 35
-		sprite = "GFX_fc_laser_phase_beam"
-		trail = "GFX_fc_laser_phase_trail"
-		hit = "GFX_fc_laser_phase_hit_hull"
-		shield_hit = "GFX_fc_laser_phase_hit_shield"
-		miss = "GFX_fc_laser_phase_miss"
-		width = 0.5
-		color = { r = 0.8 g = 0.2 b = 1.0 }
-		intensity = 2.0
-		# 相位特效：穿透护盾时的视觉提示
-		pierce_shield_effect = "GFX_fc_phase_pierce"
-		hit_duration = 6
+		sprite = "GFX_fc_sw_turbolaser_beam_green"
+		trail = "GFX_fc_sw_turbolaser_trail_green"
+		hit = "GFX_fc_sw_turbolaser_hit_hull"
+		shield_hit = "GFX_fc_sw_shield_impact_large"
+		miss = "GFX_fc_sw_turbolaser_miss"
+		# 涡轮激光：粗光束
+		width = 0.6
+		color = { r = 0.15 g = 1.0 b = 0.25 }
+		intensity = 2.2
+		hit_duration = 5
+		glow_radius = 0.8
 	}
 }
 
 projectile_gfx = {
-	# ==================== 聚焦激光（红色高能） ====================
-	name = "fc_laser_focused"
+	# ==================== 涡轮激光炮（红色粗光束） ====================
+	# 帝国风格：红色涡轮激光
+	name = "fc_sw_turbolaser_red"
 	missile = {
-		speed = 50
-		sprite = "GFX_fc_laser_focused_beam"
-		trail = "GFX_fc_laser_focused_trail"
-		hit = "GFX_fc_laser_focused_hit_hull"
-		shield_hit = "GFX_fc_laser_focused_hit_shield"
-		miss = "GFX_fc_laser_focused_miss"
-		width = 0.15
-		color = { r = 1.0 g = 0.15 b = 0.1 }
-		intensity = 2.5
-		hit_duration = 3
+		speed = 35
+		sprite = "GFX_fc_sw_turbolaser_beam_red"
+		trail = "GFX_fc_sw_turbolaser_trail_red"
+		hit = "GFX_fc_sw_turbolaser_hit_hull"
+		shield_hit = "GFX_fc_sw_shield_impact_large"
+		miss = "GFX_fc_sw_turbolaser_miss"
+		width = 0.6
+		color = { r = 1.0 g = 0.2 b = 0.12 }
+		intensity = 2.2
+		hit_duration = 5
+		glow_radius = 0.8
 	}
 }
 
 projectile_gfx = {
-	# ==================== 载机激光（绿色速射） ====================
-	name = "fc_laser_strike_craft"
+	# ==================== 重型涡轮激光（蓝色，超级武器级） ====================
+	# 死星风格：超粗蓝色光束，毁灭性
+	name = "fc_sw_superlaser_blue"
+	missile = {
+		speed = 25
+		sprite = "GFX_fc_sw_superlaser_beam"
+		trail = "GFX_fc_sw_superlaser_trail"
+		hit = "GFX_fc_sw_superlaser_hit"
+		shield_hit = "GFX_fc_sw_shield_overload"
+		miss = "GFX_fc_sw_superlaser_miss"
+		width = 1.2
+		color = { r = 0.15 g = 0.5 b = 1.0 }
+		intensity = 3.0
+		hit_duration = 8
+		glow_radius = 1.5
+	}
+}
+
+projectile_gfx = {
+	# ==================== 离子炮（蓝色闪电） ====================
+	# 离子炮风格：蓝色电弧，瘫痪护盾
+	name = "fc_sw_ion_cannon"
 	missile = {
 		speed = 30
-		sprite = "GFX_fc_laser_green_beam"
-		trail = "GFX_fc_laser_green_trail"
-		hit = "GFX_fc_laser_green_hit_hull"
-		shield_hit = "GFX_fc_laser_green_hit_shield"
-		miss = "GFX_fc_laser_green_miss"
-		width = 0.2
-		color = { r = 0.2 g = 1.0 b = 0.3 }
-		intensity = 1.2
-		hit_duration = 2
+		sprite = "GFX_fc_sw_ion_bolt"
+		trail = "GFX_fc_sw_ion_trail"
+		hit = "GFX_fc_sw_ion_hit"
+		shield_hit = "GFX_fc_sw_ion_shield_disrupt"
+		miss = "GFX_fc_sw_ion_miss"
+		width = 0.4
+		color = { r = 0.3 g = 0.6 b = 1.0 }
+		intensity = 2.0
+		hit_duration = 6
+		# 电弧特效
+		electric_arc = "GFX_fc_sw_ion_arc"
+		glow_radius = 0.6
 	}
 }
