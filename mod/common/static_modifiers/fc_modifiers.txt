@@ -1,0 +1,120 @@
+# fc_modifiers.txt - 战斗条令 & 编队协同数值定义
+# 集中管理所有数值，便于平衡调整
+
+# ==================== 战斗条令（帝国级） ====================
+
+# 蜂群 Swarm：高闪避高射速高机动，脆皮
+fc_mod_swarm = {
+	ship_evasion_mult = 0.25
+	ship_fire_rate_mult = 0.20
+	ship_speed_mult = 0.15
+	ship_armor_mult = -0.20
+	ship_shield_mult = -0.20
+	ship_hull_mult = -0.15
+}
+
+# 堡垒 Bastion：钢铁防线，低机动
+fc_mod_bastion = {
+	ship_armor_mult = 0.30
+	ship_shield_mult = 0.30
+	ship_hull_mult = 0.20
+	ship_speed_mult = -0.15
+	ship_fire_rate_mult = -0.10
+}
+
+# 狙击 Artillery：远程火力覆盖，近身脆弱
+fc_mod_artillery = {
+	ship_weapon_range_mult = 0.25
+	ship_weapon_damage_mult = 0.20
+	ship_armor_mult = -0.15
+	ship_shield_mult = -0.15
+	ship_speed_mult = -0.10
+}
+
+# 游骑 Raider：高速突袭打带跑
+fc_mod_raider = {
+	ship_speed_mult = 0.30
+	ship_evasion_mult = 0.20
+	ship_disengage_chance_mult = 0.15
+	ship_weapon_damage_mult = -0.15
+	ship_hull_mult = -0.20
+}
+
+# 铁砧 Anvil：均衡战列线，无惩罚
+fc_mod_anvil = {
+	ship_weapon_damage_mult = 0.10
+	ship_armor_mult = 0.10
+	ship_shield_mult = 0.10
+}
+
+# 载机 Carrier：舰载机投射
+fc_mod_carrier = {
+	strike_craft_damage_mult = 0.30
+	strike_craft_hp_mult = 0.20
+	ship_weapon_damage_mult = -0.10
+}
+
+# ==================== 编队协同（限时 modifier） ====================
+
+# 蜂群协同：饱和围攻
+fc_syn_swarm_bonus = {
+	ship_weapon_damage_mult = 0.15
+	ship_evasion_mult = 0.10
+}
+
+# 堡垒协同：前锋扛线 + 主力输出
+fc_syn_bastion_bonus = {
+	ship_weapon_damage_mult = 0.10
+	ship_shield_mult = 0.15
+}
+
+# 狙击协同：支援先手 + 前锋控距
+fc_syn_artillery_bonus = {
+	ship_weapon_range_mult = 0.15
+	ship_fire_rate_mult = 0.05
+}
+
+# 游击协同：双游击侧击
+fc_syn_raider_bonus = {
+	ship_speed_mult = 0.20
+	ship_disengage_chance_mult = 0.15
+}
+
+# 铁砧协同：前锋+主力标准战列线
+fc_syn_anvil_bonus = {
+	ship_weapon_damage_mult = 0.08
+	ship_armor_mult = 0.08
+}
+
+# 载机协同：空中掩护
+fc_syn_carrier_bonus = {
+	ship_shield_mult = 0.10
+	strike_craft_damage_mult = 0.15
+}
+
+# ==================== 战斗角色基础加成 ====================
+
+# 前锋 Vanguard
+fc_role_vanguard_bonus = {
+	ship_evasion_mult = 0.15
+	ship_shield_mult = 0.10
+}
+
+# 主力 Main Line
+fc_role_main_bonus = {
+	ship_weapon_damage_mult = 0.15
+	ship_armor_mult = 0.10
+}
+
+# 支援 Support
+fc_role_support_bonus = {
+	ship_weapon_range_mult = 0.20
+	strike_craft_damage_mult = 0.15
+}
+
+# 游击 Flanker
+fc_role_flanker_bonus = {
+	ship_speed_mult = 0.25
+	ship_evasion_mult = 0.15
+	ship_disengage_chance_mult = 0.10
+}

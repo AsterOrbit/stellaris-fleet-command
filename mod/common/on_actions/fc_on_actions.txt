@@ -1,0 +1,18 @@
+# fc_on_actions.txt - 事件挂接
+# 将舰队指挥事件挂接到游戏全局事件触发器
+
+# 月度脉冲：巡逻推进、自动增援、编队协同检测
+on_monthly_pulse = {
+	events = {
+		fc_patrol.1
+		fc_reinforce.1
+		fc_combat.1
+	}
+}
+
+# 年度脉冲：清理过期标记（兜底）
+on_yearly_pulse = {
+	events = {
+		fc_cleanup.1
+	}
+}

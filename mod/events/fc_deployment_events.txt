@@ -1,0 +1,26 @@
+# fc_deployment_events.txt - 快速调动事件
+namespace = fc_deploy
+
+# 快速调动执行确认
+# 法令触发后弹出确认窗口
+fc_deploy.1 = {
+	type = country_event
+	title = fc_deploy.1.title
+	desc = fc_deploy.1.desc
+	picture = GFX_evt_fleet
+	is_triggered_only = yes
+
+	trigger = {
+		fc_country_has_target = yes
+	}
+
+	immediate = {
+		# 记录调动日志
+		set_country_flag = fc_last_deploy_date
+	}
+
+	option = {
+		name = fc_deploy.1.confirm
+		custom_tooltip = fc_deploy.1.tooltip
+	}
+}

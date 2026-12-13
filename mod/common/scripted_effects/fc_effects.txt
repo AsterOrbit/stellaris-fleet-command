@@ -1,0 +1,334 @@
+# fc_effects.txt - 舰队指挥脚本效果
+# 以 fc_ 前缀命名，scope 说明写在注释里
+
+# ==================== 巡逻系统 ====================
+
+# 舰队推进到下一个巡逻信标
+# scope: fleet
+fc_advance_patrol = {
+	if = {
+		limit = { has_fleet_flag = fc_patrol_leg_1 }
+		# 当前在信标1 → 前往信标2
+		random_system = {
+			limit = { has_star_flag = fc_beacon_2 }
+			root = {
+				clear_fleet_flag = fc_patrol_leg_1
+				set_fleet_flag = fc_patrol_leg_2
+				move_to = prev
+			}
+		}
+	}
+	else_if = {
+		limit = { has_fleet_flag = fc_patrol_leg_2 }
+		# 当前在信标2 → 前往信标3（若无信标3则回信标1）
+		random_system = {
+			limit = { has_star_flag = fc_beacon_3 }
+			root = {
+				clear_fleet_flag = fc_patrol_leg_2
+				set_fleet_flag = fc_patrol_leg_3
+				move_to = prev
+			}
+		}
+	}
+	else_if = {
+		limit = { has_fleet_flag = fc_patrol_leg_3 }
+		# 当前在信标3 → 回信标1
+		random_system = {
+			limit = { has_star_flag = fc_beacon_1 }
+			root = {
+				clear_fleet_flag = fc_patrol_leg_3
+				set_fleet_flag = fc_patrol_leg_1
+				move_to = prev
+			}
+		}
+	}
+	else = {
+		# 首次巡逻：从任意位置前往信标1
+		random_system = {
+			limit = { has_star_flag = fc_beacon_1 }
+			root = {
+				set_fleet_flag = fc_patrol_leg_1
+				move_to = prev
+			}
+		}
+	}
+}
+
+# 启动舰队巡逻
+# scope: fleet
+fc_start_patrol = {
+	set_fleet_flag = fc_patrol_active
+	set_fleet_stance = aggressive
+	set_fleet_flag = fc_patrol_leg_1
+	fc_advance_patrol = yes
+}
+
+# 停止舰队巡逻
+# scope: fleet
+fc_stop_patrol = {
+	clear_fleet_flag = fc_patrol_active
+	clear_fleet_flag = fc_patrol_leg_1
+	clear_fleet_flag = fc_patrol_leg_2
+	clear_fleet_flag = fc_patrol_leg_3
+}
+
+# ==================== 快速调动 ====================
+
+# 执行快速调动：指定编组舰队前往终点
+# scope: country
+fc_execute_rapid_deployment = {
+	# 全部编组舰队调动
+	every_owned_fleet = {
+		limit = { fc_has_fleet_group = yes }
+		random_system = {
+			limit = { has_star_flag = fc_deployment_target }
+			root = {
+				move_to = prev
+			}
+		}
+	}
+}
+
+# 快速调动指定编组
+# scope: country
+fc_deploy_group_alpha = {
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_group_alpha }
+		random_system = {
+			limit = { has_star_flag = fc_deployment_target }
+			root = { move_to = prev }
+		}
+	}
+}
+
+fc_deploy_group_beta = {
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_group_beta }
+		random_system = {
+			limit = { has_star_flag = fc_deployment_target }
+			root = { move_to = prev }
+		}
+	}
+}
+
+fc_deploy_group_gamma = {
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_group_gamma }
+		random_system = {
+			limit = { has_star_flag = fc_deployment_target }
+			root = { move_to = prev }
+		}
+	}
+}
+
+# ==================== 自动增援 ====================
+
+# 为舰队补充舰船
+# scope: fleet
+fc_reinforce_fleet = {
+	# 记录当前舰船数为基准（首次）
+	if = {
+		limit = { NOT = { has_fleet_flag = fc_reinforce_base_set } }
+		set_fleet_flag = fc_reinforce_base_set
+		# 设置基准：以 fleet_size 为准，实际补船逻辑见 events
+	}
+	# 补充舰船（标准舰型）
+	# 优先补主力舰，每次最多5艘
+	create_ship = {
+		name = "FC Reinforcement"
+		design = "Battleship"
+		graphical_culture = root.owner
+	}
+}
+
+# 启用舰队自动增援
+# scope: fleet
+fc_enable_reinforce = {
+	set_fleet_flag = fc_reinforce_active
+	if = {
+		limit = { NOT = { has_fleet_flag = fc_reinforce_base_set } }
+		set_fleet_flag = fc_reinforce_base_set
+	}
+}
+
+# 关闭舰队自动增援
+# scope: fleet
+fc_disable_reinforce = {
+	clear_fleet_flag = fc_reinforce_active
+}
+
+# ==================== 战斗条令 ====================
+
+# 清除所有战斗条令（切换前先清）
+# scope: country
+fc_clear_doctrines = {
+	remove_modifier = fc_mod_swarm
+	remove_modifier = fc_mod_bastion
+	remove_modifier = fc_mod_artillery
+	remove_modifier = fc_mod_raider
+	remove_modifier = fc_mod_anvil
+	remove_modifier = fc_mod_carrier
+}
+
+# 应用蜂群条令
+# scope: country
+fc_apply_swarm_doctrine = {
+	fc_clear_doctrines = yes
+	add_modifier = {
+		modifier = fc_mod_swarm
+		days = -1
+	}
+}
+
+fc_apply_bastion_doctrine = {
+	fc_clear_doctrines = yes
+	add_modifier = {
+		modifier = fc_mod_bastion
+		days = -1
+	}
+}
+
+fc_apply_artillery_doctrine = {
+	fc_clear_doctrines = yes
+	add_modifier = {
+		modifier = fc_mod_artillery
+		days = -1
+	}
+}
+
+fc_apply_raider_doctrine = {
+	fc_clear_doctrines = yes
+	add_modifier = {
+		modifier = fc_mod_raider
+		days = -1
+	}
+}
+
+fc_apply_anvil_doctrine = {
+	fc_clear_doctrines = yes
+	add_modifier = {
+		modifier = fc_mod_anvil
+		days = -1
+	}
+}
+
+fc_apply_carrier_doctrine = {
+	fc_clear_doctrines = yes
+	add_modifier = {
+		modifier = fc_mod_carrier
+		days = -1
+	}
+}
+
+# ==================== 编队战斗协同 ====================
+
+# 清除编队协同 modifier
+# scope: country
+fc_clear_synergy = {
+	remove_modifier = fc_syn_swarm_bonus
+	remove_modifier = fc_syn_bastion_bonus
+	remove_modifier = fc_syn_artillery_bonus
+	remove_modifier = fc_syn_raider_bonus
+	remove_modifier = fc_syn_anvil_bonus
+	remove_modifier = fc_syn_carrier_bonus
+}
+
+# 蜂群协同检测：参战舰队数量
+# scope: country
+fc_check_swarm_synergy = {
+	fc_clear_synergy = yes
+	# 每支编组舰队提供 +5% 伤害，上限 +25%
+	if = {
+		limit = {
+			any_owned_fleet = {
+				fc_has_fleet_group = yes
+			}
+		}
+		add_modifier = {
+			modifier = fc_syn_swarm_bonus
+			days = 30
+		}
+	}
+}
+
+# 堡垒协同：前锋+主力同场
+# scope: country
+fc_check_bastion_synergy = {
+	fc_clear_synergy = yes
+	if = {
+		limit = {
+			any_owned_fleet = { has_fleet_flag = fc_role_vanguard }
+			any_owned_fleet = { has_fleet_flag = fc_role_main }
+		}
+		add_modifier = {
+			modifier = fc_syn_bastion_bonus
+			days = 30
+		}
+	}
+}
+
+# 狙击协同：支援+前锋同场
+# scope: country
+fc_check_artillery_synergy = {
+	fc_clear_synergy = yes
+	if = {
+		limit = {
+			any_owned_fleet = { has_fleet_flag = fc_role_support }
+			any_owned_fleet = { has_fleet_flag = fc_role_vanguard }
+		}
+		add_modifier = {
+			modifier = fc_syn_artillery_bonus
+			days = 30
+		}
+	}
+}
+
+# 游击协同：2支以上游击舰队
+# scope: country
+fc_check_raider_synergy = {
+	fc_clear_synergy = yes
+	if = {
+		limit = {
+			any_owned_fleet = { has_fleet_flag = fc_role_flanker }
+			any_owned_fleet = {
+				has_fleet_flag = fc_role_flanker
+				NOT = { is_same_value = prev }
+			}
+		}
+		add_modifier = {
+			modifier = fc_syn_raider_bonus
+			days = 30
+		}
+	}
+}
+
+# 铁砧协同：前锋+主力
+# scope: country
+fc_check_anvil_synergy = {
+	fc_clear_synergy = yes
+	if = {
+		limit = {
+			any_owned_fleet = { has_fleet_flag = fc_role_vanguard }
+			any_owned_fleet = { has_fleet_flag = fc_role_main }
+		}
+		add_modifier = {
+			modifier = fc_syn_anvil_bonus
+			days = 30
+		}
+	}
+}
+
+# 载机协同：支援在场
+# scope: country
+fc_check_carrier_synergy = {
+	fc_clear_synergy = yes
+	if = {
+		limit = {
+			any_owned_fleet = { has_fleet_flag = fc_role_support }
+		}
+		add_modifier = {
+			modifier = fc_syn_carrier_bonus
+			days = 30
+		}
+	}
+}

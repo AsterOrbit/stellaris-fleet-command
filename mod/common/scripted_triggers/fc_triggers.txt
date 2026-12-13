@@ -1,0 +1,81 @@
+# fc_triggers.txt - 舰队指挥脚本条件
+# 所有 trigger 以 fc_ 前缀命名，避免与原版/其他 MOD 冲突
+
+# 舰队是否已编组（任一编组）
+fc_has_fleet_group = {
+	OR = {
+		has_fleet_flag = fc_group_alpha
+		has_fleet_flag = fc_group_beta
+		has_fleet_flag = fc_group_gamma
+	}
+}
+
+# 舰队属于指定编组
+# 用法: fc_is_group = { GROUP = alpha }
+fc_is_group = {
+	OR = {
+		AND = {
+			check_variable = { which = fc_group_var value = 1 }
+			PREV = { always = yes } # 占位，实际用 flag 匹配
+		}
+	}
+}
+
+# 简化版：Alpha 群判断
+fc_is_group_alpha = {
+	has_fleet_flag = fc_group_alpha
+}
+
+# Beta 群判断
+fc_is_group_beta = {
+	has_fleet_flag = fc_group_beta
+}
+
+# Gamma 群判断
+fc_is_group_gamma = {
+	has_fleet_flag = fc_group_gamma
+}
+
+# 星系是否已部署巡逻信标
+fc_has_patrol_beacon = {
+	has_star_flag = fc_patrol_beacon
+}
+
+# 星系是否为快速调动终点
+fc_has_deployment_target = {
+	has_star_flag = fc_deployment_target
+}
+
+# 舰队是否在巡逻中
+fc_is_patrolling = {
+	has_fleet_flag = fc_patrol_active
+}
+
+# 舰队是否启用自动增援
+fc_is_reinforcing = {
+	has_fleet_flag = fc_reinforce_active
+}
+
+# 舰队是否已分配战斗角色
+fc_has_combat_role = {
+	OR = {
+		has_fleet_flag = fc_role_vanguard
+		has_fleet_flag = fc_role_main
+		has_fleet_flag = fc_role_support
+		has_fleet_flag = fc_role_flanker
+	}
+}
+
+# 国家是否拥有至少一个巡逻信标
+fc_country_has_beacon = {
+	any_system = {
+		has_star_flag = fc_patrol_beacon
+	}
+}
+
+# 国家是否已设定调动终点
+fc_country_has_target = {
+	any_system = {
+		has_star_flag = fc_deployment_target
+	}
+}

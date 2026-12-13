@@ -1,0 +1,23 @@
+# fc_patrol_events.txt - 巡逻循环事件
+namespace = fc_patrol
+
+# 月度巡逻推进
+# 每月检查所有巡逻舰队，推进到下一个信标
+fc_patrol.1 = {
+	type = country_event
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_country_flag = fc_patrol_protocol_active
+	}
+
+	immediate = {
+		every_owned_fleet = {
+			limit = {
+				has_fleet_flag = fc_patrol_active
+			}
+			fc_advance_patrol = yes
+		}
+	}
+}
