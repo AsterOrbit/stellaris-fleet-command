@@ -161,6 +161,33 @@ fc_edict_auto_reinforce = {
 	}
 }
 
+# ==================== 自动建设 ====================
+
+fc_edict_auto_build = {
+	length = 0
+	resources = {
+		category = edicts
+		cost = {
+			influence = 50
+		}
+	}
+	potential = {
+		always = yes
+	}
+	allow = {
+		NOT = { has_country_flag = fc_auto_build_active }
+	}
+	effect = {
+		set_country_flag = fc_auto_build_active
+	}
+	on_deactivated = {
+		clear_country_flag = fc_auto_build_active
+	}
+	ai_weight = {
+		weight = 0
+	}
+}
+
 # ==================== 战斗条令（互斥切换） ====================
 
 fc_edict_doctrine_swarm = {

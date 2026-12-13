@@ -1,12 +1,13 @@
 # fc_on_actions.txt - 事件挂接
 # 将舰队指挥事件挂接到游戏全局事件触发器
 
-# 月度脉冲：巡逻推进、自动增援、编队协同检测
+# 月度脉冲：巡逻推进、自动增援、编队协同检测、自动建设
 on_monthly_pulse = {
 	events = {
 		fc_patrol.1
 		fc_reinforce.1
 		fc_combat.1
+		fc_build.1
 	}
 }
 

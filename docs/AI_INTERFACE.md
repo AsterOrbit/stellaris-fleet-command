@@ -152,6 +152,20 @@ effect <命令名> = yes
 |------|------|
 | `effect fc_ai_cmd_dump_state = yes` | 手动触发一次状态导出 |
 
+### 4.8 帝国自动建设指令
+
+| 命令 | 说明 |
+|------|------|
+| `effect fc_ai_cmd_build_on = yes` | 开启自动建设 |
+| `effect fc_ai_cmd_build_off = yes` | 关闭自动建设 |
+| `effect fc_ai_cmd_build_cycle = yes` | 手动触发一轮建设 |
+| `effect fc_ai_cmd_build_priority_alloys = yes` | 优先合金（军事） |
+| `effect fc_ai_cmd_build_priority_energy = yes` | 优先能源 |
+| `effect fc_ai_cmd_build_priority_research = yes` | 优先科研 |
+| `effect fc_ai_cmd_build_priority_minerals = yes` | 优先矿物 |
+| `effect fc_ai_cmd_build_priority_balanced = yes` | 重置为综合发展 |
+| `effect fc_ai_cmd_build_status = yes` | 导出建设状态到日志 |
+
 ---
 
 ## 5. AI 操作流程
