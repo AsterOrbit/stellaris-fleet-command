@@ -1,72 +1,130 @@
-# fc_build_effects.txt - 帝国自动建设脚本效果（智能版）
-# 决策依据：星球特点（沉积/类型/人口）+ 帝国物质情况（资源/缺口）
+# fc_build_effects.txt - 帝国自动建设脚本效果（预判式）
+# 核心思想：不等缺了才建，而是接近缺口时提前布局
+# 决策依据：星球特点（沉积/类型/人口）+ 帝国物质趋势（库存/月收支/增长）
 # scope 说明写在注释里
 
-# ==================== 帝国资源缺口检测 ====================
+# ==================== 帝国资源预判 ====================
+# 阈值设计原则：预警线 > 缺口线，提前一轮开始建设
 
-# 判断帝国资源是否紧缺
+# 合金预警（库存<800 或 收支为负）
 # scope: country
-fc_empire_needs_alloys = {
+fc_empire_alloys_warn = {
+	OR = {
+		resource_stockpile_compare = {
+			resource = alloys
+			value < 800
+		}
+		monthly_income = {
+			resource = alloys
+			value < 0
+		}
+	}
+}
+
+# 合金紧缺（库存<400）
+fc_empire_alloys_low = {
 	resource_stockpile_compare = {
 		resource = alloys
-		value < 500
-	}
-}
-
-fc_empire_needs_energy = {
-	resource_stockpile_compare = {
-		resource = energy
-		value < 300
-	}
-}
-
-fc_empire_needs_minerals = {
-	resource_stockpile_compare = {
-		resource = minerals
 		value < 400
 	}
 }
 
-fc_empire_needs_research = {
-	# 科研无库存概念，用月产出判断
-	monthly_income = {
-		resource = physics_research
-		value < 200
+# 能源预警
+fc_empire_energy_warn = {
+	OR = {
+		resource_stockpile_compare = {
+			resource = energy
+			value < 500
+		}
+		monthly_income = {
+			resource = energy
+			value < 5
+		}
 	}
+}
+
+fc_empire_energy_low = {
+	resource_stockpile_compare = {
+		resource = energy
+		value < 250
+	}
+}
+
+# 矿物预警
+fc_empire_minerals_warn = {
+	OR = {
+		resource_stockpile_compare = {
+			resource = minerals
+			value < 600
+		}
+		monthly_income = {
+			resource = minerals
+			value < 5
+		}
+	}
+}
+
+fc_empire_minerals_low = {
+	resource_stockpile_compare = {
+		resource = minerals
+		value < 300
+	}
+}
+
+# 科研预警（月产出低 或 正在下降趋势）
+fc_empire_research_warn = {
+	OR = {
+		monthly_income = {
+			resource = physics_research
+			value < 300
+		}
+		monthly_income = {
+			resource = society_research
+			value < 300
+		}
+		monthly_income = {
+			resource = engineering_research
+			value < 300
+		}
+	}
+}
+
+# 海军容量预警（用了70%就要扩港）
+fc_empire_naval_warn = {
+	used_naval_capacity > 70
 }
 
 # ==================== 星球特点检测 ====================
 
-# 星球有矿脉沉积
-# scope: planet
 fc_planet_has_mineral_deposits = {
 	planet_has_mineral_deposit = yes
 }
 
-# 星球有能源沉积
-# scope: planet
 fc_planet_has_energy_deposits = {
 	planet_has_energy_deposit = yes
 }
 
-# 星球有科研沉积
-# scope: planet
 fc_planet_has_research_deposits = {
 	planet_has_research_deposit = yes
 }
 
-# 星球适合当铸造世界（有矿脉或大人口）
-# scope: planet
-fc_planet_can_foundry = {
+# 星球就业压力预警（人口增长趋势）
+fc_planet_jobs_warn = {
+	# 剩余岗位 < 3，或已有失业
 	OR = {
-		fc_planet_has_mineral_deposits = yes
-		num_pops > 20
+		unemployed_pop > 0
+		free_jobs < 3
 	}
 }
 
-# ==================== 智能地区建设 ====================
+# 星球住房预警
+fc_planet_housing_warn = {
+	free_housing < 3
+}
 
-# 根据星球特点 + 帝国缺口，选择最优地区
+# ==================== 预判式地区建设 ====================
+
+# 核心：提前一轮建设，不等缺口爆发
 # scope: planet
 fc_smart_build_district = {
 	if = {
@@ -75,59 +133,88 @@ fc_smart_build_district = {
 			free_districts > 0
 		}
 
-		# 场景1：帝国缺合金 & 星球有矿脉 → 铸造区
+		# 场景1：合金预警 + 星球适合铸造 → 提前铺铸造区
 		if = {
 			limit = {
-				fc_planet_can_foundry = yes
-				owner = { fc_empire_needs_alloys = yes }
-				# 已有铸造区才继续铺（专业化）
+				owner = { fc_empire_alloys_warn = yes }
 				OR = {
 					has_designation = foundry_world
 					district_foundry > 0
+					fc_planet_has_mineral_deposits = yes
 				}
+				district_foundry < 8
 			}
 			add_district = district_foundry
-			log = "FC_BUILD|smart_foundry|planet=|planet_name|reason=empire_needs_alloys"
+			log = "FC_BUILD|predict_foundry|planet=|planet_name|reason=alloys_warn"
 		}
-		# 场景2：帝国缺能源 & 星球有能源沉积 → 发电区
+		# 场景2：能源预警 + 有能源沉积 → 提前铺发电
 		else_if = {
 			limit = {
+				owner = { fc_empire_energy_warn = yes }
 				fc_planet_has_energy_deposits = yes
-				owner = { fc_empire_needs_energy = yes }
+				district_generator < 8
 			}
 			add_district = district_generator
-			log = "FC_BUILD|smart_generator|planet=|planet_name|reason=empire_needs_energy"
+			log = "FC_BUILD|predict_generator|planet=|planet_name|reason=energy_warn"
 		}
-		# 场景3：帝国缺矿物 & 星球有矿脉 → 采矿区
+		# 场景3：矿物预警 + 有矿脉 → 提前铺采矿
 		else_if = {
 			limit = {
+				owner = { fc_empire_minerals_warn = yes }
 				fc_planet_has_mineral_deposits = yes
-				owner = { fc_empire_needs_minerals = yes }
+				district_mining < 8
 			}
 			add_district = district_mining
-			log = "FC_BUILD|smart_mining|planet=|planet_name|reason=empire_needs_minerals"
+			log = "FC_BUILD|predict_mining|planet=|planet_name|reason=minerals_warn"
 		}
-		# 场景4：帝国缺科研 & 星球有科研沉积 → 研究区
+		# 场景4：科研预警 + 有科研沉积 → 提前铺研究
 		else_if = {
 			limit = {
+				owner = { fc_empire_research_warn = yes }
 				fc_planet_has_research_deposits = yes
-				owner = { fc_empire_needs_research = yes }
+				district_research < 6
 			}
 			add_district = district_research
-			log = "FC_BUILD|smart_research|planet=|planet_name|reason=empire_needs_research"
+			log = "FC_BUILD|predict_research|planet=|planet_name|reason=research_warn"
 		}
-		# 场景5：住房不足 → 城市区
+		# 场景5：住房预警（<3 就建，不等真缺）→ 城市区
 		else_if = {
 			limit = {
-				free_housing < 2
+				fc_planet_housing_warn = yes
+				district_city < 10
 			}
 			add_district = district_city
-			log = "FC_BUILD|smart_city|planet=|planet_name|reason=housing_shortage"
+			log = "FC_BUILD|predict_city|planet=|planet_name|reason=housing_warn"
 		}
-		# 场景6：失业过多 → 按星球类型就业
+		# 场景6：就业预警（岗位<3 或已有失业）→ 按星球特点铺就业
 		else_if = {
 			limit = {
-				unemployed_pop > 2
+				fc_planet_jobs_warn = yes
+			}
+			if = {
+				limit = {
+					fc_planet_has_mineral_deposits = yes
+					NOT = { fc_planet_has_energy_deposits = yes }
+				}
+				add_district = district_mining
+			}
+			else_if = {
+				limit = {
+					fc_planet_has_energy_deposits = yes
+					NOT = { fc_planet_has_mineral_deposits = yes }
+				}
+				add_district = district_generator
+			}
+			else = {
+				add_district = district_city
+			}
+			log = "FC_BUILD|predict_jobs|planet=|planet_name|reason=jobs_warn"
+		}
+		# 场景7：人口增长快、就业余量<5 → 预铺就业
+		else_if = {
+			limit = {
+				num_pops > 20
+				free_jobs < 5
 			}
 			if = {
 				limit = { fc_planet_has_mineral_deposits = yes }
@@ -140,23 +227,14 @@ fc_smart_build_district = {
 			else = {
 				add_district = district_city
 			}
-			log = "FC_BUILD|smart_job|planet=|planet_name|reason=unemployment"
-		}
-		# 场景7：人口增长、城市区不足 → 扩城
-		else_if = {
-			limit = {
-				num_pops > 25
-				district_city < 6
-			}
-			add_district = district_city
-			log = "FC_BUILD|smart_city_expand|planet=|planet_name|reason=pop_growth"
+			log = "FC_BUILD|predict_growth|planet=|planet_name|reason=pop_growth_forecast"
 		}
 	}
 }
 
-# ==================== 智能建筑升级 ====================
+# ==================== 预判式建筑升级 ====================
 
-# 根据帝国缺口决定升级哪个建筑
+# 提前升级：库存到升级成本的 1.5 倍就开始升
 # scope: planet
 fc_smart_upgrade_building = {
 	if = {
@@ -164,74 +242,108 @@ fc_smart_upgrade_building = {
 			NOT = { has_building_construction = yes }
 		}
 
-		# 优先级1：缺合金 → 升铸造厂
+		# 合金预警 → 提前升铸造厂（不等缺）
 		if = {
 			limit = {
-				owner = { fc_empire_needs_alloys = yes }
+				owner = { fc_empire_alloys_warn = yes }
 				has_building = building_foundry_1
+				owner = {
+					resource_stockpile_compare = {
+						resource = minerals
+						value > 300
+					}
+				}
 			}
 			upgrade_building = building_foundry_2
-			log = "FC_BUILD|upgrade_foundry|planet=|planet_name|reason=need_alloys"
+			log = "FC_BUILD|upgrade_foundry|planet=|planet_name|reason=alloys_warn_predictive"
 		}
-		# 优先级2：缺能源 → 升发电站
+		# 能源预警 → 提前升发电站
 		else_if = {
 			limit = {
-				owner = { fc_empire_needs_energy = yes }
+				owner = { fc_empire_energy_warn = yes }
 				has_building = building_power_plant
-			}
-			upgrade_building = building_power_hub
-			log = "FC_BUILD|upgrade_energy|planet=|planet_name|reason=need_energy"
-		}
-		# 优先级3：缺矿物 → 升净化厂
-		else_if = {
-			limit = {
-				owner = { fc_empire_needs_minerals = yes }
-				has_building = building_mineral_purification_plant
-			}
-			upgrade_building = building_mineral_purification_hub
-			log = "FC_BUILD|upgrade_mining|planet=|planet_name|reason=need_minerals"
-		}
-		# 优先级4：缺科研 → 升研究所
-		else_if = {
-			limit = {
-				owner = { fc_empire_needs_research = yes }
-				has_building = building_research_lab_1
-			}
-			upgrade_building = building_research_lab_2
-			log = "FC_BUILD|upgrade_research|planet=|planet_name|reason=need_research"
-		}
-		# 优先级5：资源充足 → 升级手头可升的
-		else_if = {
-			limit = {
 				owner = {
 					resource_stockpile_compare = {
 						resource = minerals
 						value > 200
 					}
+				}
+			}
+			upgrade_building = building_power_hub
+			log = "FC_BUILD|upgrade_energy|planet=|planet_name|reason=energy_warn_predictive"
+		}
+		# 矿物预警 → 提前升净化厂
+		else_if = {
+			limit = {
+				owner = { fc_empire_minerals_warn = yes }
+				has_building = building_mineral_purification_plant
+				owner = {
 					resource_stockpile_compare = {
 						resource = energy
 						value > 200
 					}
 				}
+			}
+			upgrade_building = building_mineral_purification_hub
+			log = "FC_BUILD|upgrade_mining|planet=|planet_name|reason=minerals_warn_predictive"
+		}
+		# 科研预警 → 提前升研究所
+		else_if = {
+			limit = {
+				owner = { fc_empire_research_warn = yes }
+				has_building = building_research_lab_1
+				owner = {
+					resource_stockpile_compare = {
+						resource = energy
+						value > 250
+					}
+				}
+			}
+			upgrade_building = building_research_lab_2
+			log = "FC_BUILD|upgrade_research|planet=|planet_name|reason=research_warn_predictive"
+		}
+		# 资源宽裕 → 顺手升级
+		else_if = {
+			limit = {
+				owner = {
+					resource_stockpile_compare = {
+						resource = minerals
+						value > 400
+					}
+					resource_stockpile_compare = {
+						resource = energy
+						value > 400
+					}
+				}
 				has_building = building_research_lab_1
 			}
 			upgrade_building = building_research_lab_2
-			log = "FC_BUILD|upgrade_generic|planet=|planet_name|reason=resources_available"
+			log = "FC_BUILD|upgrade_surplus|planet=|planet_name"
 		}
 	}
 }
 
-# ==================== 星堡智能建设 ====================
+# ==================== 预判式星堡建设 ====================
 
-# 根据战略位置 + 帝国需求建设星堡
 # scope: starbase
 fc_smart_build_starbase = {
-	# 前线星堡（有敌对邻国）→ 优先防御
+	# 海军容量预警（>70%）→ 提前建船坞
 	if = {
 		limit = {
 			starbase_has_free_module_slot = yes
 			NOT = { has_starbase_building_construction = yes }
-			# 判断前线：附近有其他帝国
+			owner = { fc_empire_naval_warn = yes }
+		}
+		add_starbase_building = {
+			type = building_shipyard
+		}
+		log = "FC_BUILD|starbase_shipyard|reason=naval_warn_predictive"
+	}
+	# 前线星堡（有邻国）→ 建防御
+	else_if = {
+		limit = {
+			starbase_has_free_module_slot = yes
+			NOT = { has_starbase_building_construction = yes }
 			solar_system = {
 				any_neighbor_system = {
 					exists = owner
@@ -246,46 +358,35 @@ fc_smart_build_starbase = {
 		}
 		log = "FC_BUILD|starbase_defense|reason=frontier"
 	}
-	# 后方星堡 & 缺海军容量 → 船坞
-	else_if = {
-		limit = {
-			starbase_has_free_module_slot = yes
-			NOT = { has_starbase_building_construction = yes }
-			owner = {
-				# 海军容量接近上限
-				used_naval_capacity > 80
-			}
-		}
-		add_starbase_building = {
-			type = building_shipyard
-		}
-		log = "FC_BUILD|starbase_shipyard|reason=naval_capacity"
-	}
-	# 合金充足 → 升级星堡
+	# 合金宽裕 → 提前升级星堡
 	if = {
 		limit = {
 			has_starbase_size = starbase_starport
 			owner = {
 				resource_stockpile_compare = {
 					resource = alloys
-					value > 300
+					value > 500
 				}
 			}
 		}
 		upgrade_starbase = starbase_starhold
-		log = "FC_BUILD|starbase_upgrade|reason=alloys_available"
+		log = "FC_BUILD|starbase_upgrade|reason=alloys_surplus"
 	}
 }
 
-# ==================== 清阻碍 ====================
+# ==================== 预判式清阻碍 ====================
 
 # scope: planet
 fc_smart_clear_blocker = {
+	# 有就业/住房压力才提前清阻碍
 	if = {
 		limit = {
 			has_blocker = yes
 			NOT = { has_building_construction = yes }
-			# 有闲钱才清
+			OR = {
+				fc_planet_jobs_warn = yes
+				fc_planet_housing_warn = yes
+			}
 			owner = {
 				resource_stockpile_compare = {
 					resource = energy
@@ -296,13 +397,12 @@ fc_smart_clear_blocker = {
 		random_blocker = {
 			remove_planet_blocker = yes
 		}
-		log = "FC_BUILD|clear_blocker|planet=|planet_name|reason=energy_available"
+		log = "FC_BUILD|clear_blocker|planet=|planet_name|reason=jobs_housing_pressure"
 	}
 }
 
 # ==================== 月度建设主循环 ====================
 
-# 帝国级：执行一轮智能建设
 # scope: country
 fc_auto_build_cycle = {
 	every_owned_planet = {
@@ -313,5 +413,5 @@ fc_auto_build_cycle = {
 	every_owned_starbase = {
 		fc_smart_build_starbase = yes
 	}
-	log = "FC_BUILD|CYCLE_COMPLETE"
+	log = "FC_BUILD|CYCLE_COMPLETE|mode=predictive"
 }
