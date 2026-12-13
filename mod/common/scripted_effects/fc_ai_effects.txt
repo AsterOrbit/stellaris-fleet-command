@@ -1,0 +1,221 @@
+# fc_ai_effects.txt - AI 控制接口脚本效果
+# 供外部 AI 通过游戏控制台 effect 命令调用
+# 用法：游戏内按 ` 打开控制台，输入 effect <命令> = yes
+
+# ==================== 编组指令 ====================
+
+# AI：将指定星系舰队编入 Alpha 群
+# 用法: effect fc_ai_cmd_group_alpha = yes  (需先选中星系/星球)
+fc_ai_cmd_group_alpha = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_group_beta
+				clear_fleet_flag = fc_group_gamma
+				set_fleet_flag = fc_group_alpha
+			}
+		}
+	}
+	log = "FC_AI|CMD|group_alpha|executed"
+}
+
+fc_ai_cmd_group_beta = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_group_alpha
+				clear_fleet_flag = fc_group_gamma
+				set_fleet_flag = fc_group_beta
+			}
+		}
+	}
+	log = "FC_AI|CMD|group_beta|executed"
+}
+
+fc_ai_cmd_group_gamma = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_group_alpha
+				clear_fleet_flag = fc_group_beta
+				set_fleet_flag = fc_group_gamma
+			}
+		}
+	}
+	log = "FC_AI|CMD|group_gamma|executed"
+}
+
+# ==================== 巡逻指令 ====================
+
+# AI：启动巡逻协议
+fc_ai_cmd_start_patrol = {
+	set_country_flag = fc_patrol_protocol_active
+	every_owned_fleet = {
+		limit = { fc_has_fleet_group = yes }
+		fc_start_patrol = yes
+	}
+	log = "FC_AI|CMD|start_patrol|executed"
+}
+
+# AI：停止巡逻
+fc_ai_cmd_stop_patrol = {
+	clear_country_flag = fc_patrol_protocol_active
+	every_owned_fleet = {
+		fc_stop_patrol = yes
+	}
+	log = "FC_AI|CMD|stop_patrol|executed"
+}
+
+# ==================== 调动指令 ====================
+
+# AI：全编组快速调动（需已设置终点）
+fc_ai_cmd_deploy_all = {
+	fc_execute_rapid_deployment = yes
+	log = "FC_AI|CMD|deploy_all|executed"
+}
+
+fc_ai_cmd_deploy_alpha = {
+	fc_deploy_group_alpha = yes
+	log = "FC_AI|CMD|deploy_alpha|executed"
+}
+
+fc_ai_cmd_deploy_beta = {
+	fc_deploy_group_beta = yes
+	log = "FC_AI|CMD|deploy_beta|executed"
+}
+
+fc_ai_cmd_deploy_gamma = {
+	fc_deploy_group_gamma = yes
+	log = "FC_AI|CMD|deploy_gamma|executed"
+}
+
+# ==================== 条令指令 ====================
+
+fc_ai_cmd_doctrine_swarm = {
+	fc_apply_swarm_doctrine = yes
+	log = "FC_AI|CMD|doctrine_swarm|executed"
+}
+
+fc_ai_cmd_doctrine_bastion = {
+	fc_apply_bastion_doctrine = yes
+	log = "FC_AI|CMD|doctrine_bastion|executed"
+}
+
+fc_ai_cmd_doctrine_artillery = {
+	fc_apply_artillery_doctrine = yes
+	log = "FC_AI|CMD|doctrine_artillery|executed"
+}
+
+fc_ai_cmd_doctrine_raider = {
+	fc_apply_raider_doctrine = yes
+	log = "FC_AI|CMD|doctrine_raider|executed"
+}
+
+fc_ai_cmd_doctrine_anvil = {
+	fc_apply_anvil_doctrine = yes
+	log = "FC_AI|CMD|doctrine_anvil|executed"
+}
+
+fc_ai_cmd_doctrine_carrier = {
+	fc_apply_carrier_doctrine = yes
+	log = "FC_AI|CMD|doctrine_carrier|executed"
+}
+
+# ==================== 增援指令 ====================
+
+fc_ai_cmd_reinforce_on = {
+	set_country_flag = fc_auto_reinforce_active
+	every_owned_fleet = {
+		limit = { fc_has_fleet_group = yes }
+		fc_enable_reinforce = yes
+	}
+	log = "FC_AI|CMD|reinforce_on|executed"
+}
+
+fc_ai_cmd_reinforce_off = {
+	clear_country_flag = fc_auto_reinforce_active
+	every_owned_fleet = {
+		fc_disable_reinforce = yes
+	}
+	log = "FC_AI|CMD|reinforce_off|executed"
+}
+
+# ==================== 角色分配指令 ====================
+
+fc_ai_cmd_role_vanguard = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_role_main
+				clear_fleet_flag = fc_role_support
+				clear_fleet_flag = fc_role_flanker
+				set_fleet_flag = fc_role_vanguard
+			}
+		}
+	}
+	log = "FC_AI|CMD|role_vanguard|executed"
+}
+
+fc_ai_cmd_role_main = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_role_vanguard
+				clear_fleet_flag = fc_role_support
+				clear_fleet_flag = fc_role_flanker
+				set_fleet_flag = fc_role_main
+			}
+		}
+	}
+	log = "FC_AI|CMD|role_main|executed"
+}
+
+fc_ai_cmd_role_support = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_role_vanguard
+				clear_fleet_flag = fc_role_main
+				clear_fleet_flag = fc_role_flanker
+				set_fleet_flag = fc_role_support
+			}
+		}
+	}
+	log = "FC_AI|CMD|role_support|executed"
+}
+
+fc_ai_cmd_role_flanker = {
+	random_owned_planet = {
+		limit = { exists = solar_system }
+		solar_system = {
+			every_fleet = {
+				limit = { is_owned_by = root.owner }
+				clear_fleet_flag = fc_role_vanguard
+				clear_fleet_flag = fc_role_main
+				clear_fleet_flag = fc_role_support
+				set_fleet_flag = fc_role_flanker
+			}
+		}
+	}
+	log = "FC_AI|CMD|role_flanker|executed"
+}
+
+# ==================== 状态导出指令 ====================
+
+# AI：手动触发一次状态导出（按需读取）
+fc_ai_cmd_dump_state = {
+	fc_ai_export_state = yes
+	log = "FC_AI|CMD|dump_state|executed"
+}

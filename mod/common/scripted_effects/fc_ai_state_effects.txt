@@ -1,0 +1,144 @@
+# fc_ai_state_effects.txt - AI 状态导出核心效果
+# 将游戏状态序列化写入 game.log
+# 格式: FC_AI|STATE|key=value|key=value|...
+# 外部 AI 解析 [FC_AI] 前缀行即可获取状态
+
+# ==================== 完整状态导出 ====================
+# scope: country
+fc_ai_export_state = {
+	# 舰队总数
+	set_variable = { which = fc_ai_fleet_count value = 0 }
+	every_owned_fleet = {
+		root = {
+			change_variable = { which = fc_ai_fleet_count value = 1 }
+		}
+	}
+
+	# 编组统计
+	set_variable = { which = fc_ai_alpha_count value = 0 }
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_group_alpha }
+		root = {
+			change_variable = { which = fc_ai_alpha_count value = 1 }
+		}
+	}
+
+	set_variable = { which = fc_ai_beta_count value = 0 }
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_group_beta }
+		root = {
+			change_variable = { which = fc_ai_beta_count value = 1 }
+		}
+	}
+
+	set_variable = { which = fc_ai_gamma_count value = 0 }
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_group_gamma }
+		root = {
+			change_variable = { which = fc_ai_gamma_count value = 1 }
+		}
+	}
+
+	# 巡逻舰队数
+	set_variable = { which = fc_ai_patrol_count value = 0 }
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_patrol_active }
+		root = {
+			change_variable = { which = fc_ai_patrol_count value = 1 }
+		}
+	}
+
+	# 增援舰队数
+	set_variable = { which = fc_ai_reinforce_count value = 0 }
+	every_owned_fleet = {
+		limit = { has_fleet_flag = fc_reinforce_active }
+		root = {
+			change_variable = { which = fc_ai_reinforce_count value = 1 }
+		}
+	}
+
+	# 信标数
+	set_variable = { which = fc_ai_beacon_count value = 0 }
+	every_system = {
+		limit = { has_star_flag = fc_patrol_beacon }
+		root = {
+			change_variable = { which = fc_ai_beacon_count value = 1 }
+		}
+	}
+
+	# 输出状态行
+	log = "FC_AI|STATE|fleets=|fc_ai_fleet_count|alpha=|fc_ai_alpha_count|beta=|fc_ai_beta_count|gamma=|fc_ai_gamma_count|patrolling=|fc_ai_patrol_count|reinforcing=|fc_ai_reinforce_count|beacons=|fc_ai_beacon_count"
+
+	# 条令状态
+	if = {
+		limit = { has_country_flag = fc_doctrine_swarm }
+		log = "FC_AI|STATE|doctrine=swarm"
+	}
+	else_if = {
+		limit = { has_country_flag = fc_doctrine_bastion }
+		log = "FC_AI|STATE|doctrine=bastion"
+	}
+	else_if = {
+		limit = { has_country_flag = fc_doctrine_artillery }
+		log = "FC_AI|STATE|doctrine=artillery"
+	}
+	else_if = {
+		limit = { has_country_flag = fc_doctrine_raider }
+		log = "FC_AI|STATE|doctrine=raider"
+	}
+	else_if = {
+		limit = { has_country_flag = fc_doctrine_anvil }
+		log = "FC_AI|STATE|doctrine=anvil"
+	}
+	else_if = {
+		limit = { has_country_flag = fc_doctrine_carrier }
+		log = "FC_AI|STATE|doctrine=carrier"
+	}
+	else = {
+		log = "FC_AI|STATE|doctrine=none"
+	}
+
+	# 协议状态
+	if = {
+		limit = { has_country_flag = fc_patrol_protocol_active }
+		log = "FC_AI|STATE|patrol_protocol=active"
+	}
+	else = {
+		log = "FC_AI|STATE|patrol_protocol=inactive"
+	}
+
+	if = {
+		limit = { has_country_flag = fc_auto_reinforce_active }
+		log = "FC_AI|STATE|reinforce_protocol=active"
+	}
+	else = {
+		log = "FC_AI|STATE|reinforce_protocol=inactive"
+	}
+
+	# 目标状态
+	if = {
+		limit = {
+			any_system = { has_star_flag = fc_deployment_target }
+		}
+		log = "FC_AI|STATE|deploy_target=set"
+	}
+	else = {
+		log = "FC_AI|STATE|deploy_target=none"
+	}
+
+	# 资源快照
+	log = "FC_AI|STATE|energy=|resource_energy|alloys=|resource_alloys|influence=|resource_influence"
+
+	# 结束标记
+	log = "FC_AI|STATE_END"
+}
+
+# ==================== 舰队详细状态导出 ====================
+# scope: country
+fc_ai_export_fleet_details = {
+	every_owned_fleet = {
+		# 每支舰队一行
+		log = "FC_AI|FLEET|name=|fleet_name|size=|fleet_size|stance=|fleet_stance"
+	}
+	log = "FC_AI|FLEET_END"
+}

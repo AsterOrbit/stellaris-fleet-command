@@ -290,7 +290,37 @@
 
 ---
 
-## 5. 系统架构
+## 6. AI 控制接口
+
+### 6.1 设计目标
+
+为 MOD 提供外部 AI 代理可调用的编程接口，实现 **读取游戏状态 + 下发战术指令** 的闭环，让 AI 能接管舰队指挥。
+
+### 6.2 通信机制
+
+```
+AI 代理 ◄── game.log（状态读取） ── 群星 + FleetCommand MOD
+AI 代理 ── 控制台 effect 命令（指令下发） ──► 群星 + FleetCommand MOD
+```
+
+- **状态导出**：月度事件自动将舰队/编组/条令/资源写入 `game.log`（`FC_AI|STATE|...` 格式）
+- **指令接口**：18 个 `fc_ai_cmd_*` 控制台命令覆盖编组/巡逻/调动/条令/增援/角色
+- **手动触发**：`fc_ai_cmd_dump_state` 按需导出
+
+### 6.3 数据格式
+
+```
+FC_AI|STATE|fleets=5|alpha=2|beta=1|patrolling=2|beacons=3
+FC_AI|STATE|doctrine=swarm
+FC_AI|STATE|energy=1200|alloys=450
+FC_AI|STATE_END
+```
+
+完整协议见 [AI_INTERFACE.md](AI_INTERFACE.md)。
+
+---
+
+## 7. 系统架构
 
 ### 3.1 MOD 目录结构
 
